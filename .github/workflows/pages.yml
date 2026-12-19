@@ -35,7 +35,7 @@ jobs:
           cp index.html .nojekyll CNAME robots.txt sitemap.xml site.webmanifest og-image.png apple-touch-icon.png icon-192.png icon-512.png favicon-48.png google149fb145966ae507.html _site/
 
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@v6
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
