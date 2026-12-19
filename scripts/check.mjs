@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 
-const htmlPath = path.join(process.cwd(), 'index.html');
+const root = process.cwd();
+const htmlPath = path.join(root, 'index.html');
 const errors = [];
 const fail = (msg) => errors.push(msg);
 
@@ -14,7 +15,14 @@ if (!fs.existsSync(htmlPath)) {
 const html = fs.readFileSync(htmlPath, 'utf8');
 
 if (!/^<!DOCTYPE html>/i.test(html.trimStart())) fail('Missing <!DOCTYPE html>');
-for (const token of ['<html lang="en">', '<meta name="viewport"', '<meta name="description"', '<title>', '<canvas id="skinCanvas">']) {
+for (const token of [
+  '<html lang="en">',
+  '<meta name="viewport"',
+  '<meta name="description"',
+  '<link rel="canonical"',
+  '<title>',
+  '<canvas id="skinCanvas">'
+]) {
   if (!html.includes(token)) fail(`Missing ${token}`);
 }
 if (!html.includes('</html>')) fail('Missing </html>');
@@ -30,14 +38,25 @@ if (httpMatches.length > 0) {
   fail(`Insecure URLs: ${[...new Set(httpMatches)].join(', ')}`);
 }
 
-const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
-if (scripts.length !== 1) {
-  fail(`Expected 1 inline script block, found ${scripts.length}`);
+const allScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+const jsScripts = allScripts.filter((m) => !/type=["']application\/ld\+json["']/i.test(m[1]));
+const ldScripts = allScripts.filter((m) => /type=["']application\/ld\+json["']/i.test(m[1]));
+
+if (jsScripts.length !== 1) {
+  fail(`Expected 1 inline JS script block, found ${jsScripts.length}`);
 } else {
   try {
-    new vm.Script(scripts[0][1], { filename: 'index.html' });
+    new vm.Script(jsScripts[0][2], { filename: 'index.html' });
   } catch (err) {
     fail(`JS syntax error: ${err.message}`);
+  }
+}
+
+for (const s of ldScripts) {
+  try {
+    JSON.parse(s[2]);
+  } catch (err) {
+    fail(`Invalid JSON-LD block: ${err.message}`);
   }
 }
 
@@ -50,10 +69,32 @@ if (styles.length !== 1) {
   if (opens !== closes) fail(`Unbalanced CSS braces: ${opens} vs ${closes}`);
 }
 
+for (const asset of [
+  'CNAME',
+  'robots.txt',
+  'sitemap.xml',
+  'site.webmanifest',
+  'og-image.png',
+  'favicon-48.png',
+  'apple-touch-icon.png',
+  'icon-192.png',
+  'icon-512.png'
+]) {
+  if (!fs.existsSync(path.join(root, asset))) fail(`Missing public asset: ${asset}`);
+}
+
+if (fs.existsSync(path.join(root, 'site.webmanifest'))) {
+  try {
+    JSON.parse(fs.readFileSync(path.join(root, 'site.webmanifest'), 'utf8'));
+  } catch (err) {
+    fail(`Invalid site.webmanifest: ${err.message}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error('Check failed:\n' + errors.map((e) => `  - ${e}`).join('\n'));
   process.exit(1);
 }
 
 const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
-console.log(`OK: index.html (${kb} KiB)`);
+console.log(`OK: index.html (${kb} KiB), ${ldScripts.length} JSON-LD block(s), all SEO assets present.`);

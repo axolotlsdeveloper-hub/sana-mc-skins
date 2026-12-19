@@ -1,10 +1,10 @@
-# sana-mc-skins
+# Grab MC Skin (`sana-mc-skins`)
 
 [![CI](https://github.com/axolotlsdeveloper-hub/sana-mc-skins/actions/workflows/ci.yml/badge.svg)](https://github.com/axolotlsdeveloper-hub/sana-mc-skins/actions/workflows/ci.yml)
 [![Deploy GitHub Pages](https://github.com/axolotlsdeveloper-hub/sana-mc-skins/actions/workflows/pages.yml/badge.svg)](https://github.com/axolotlsdeveloper-hub/sana-mc-skins/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Single-file 3D Minecraft Java Edition skin viewer and PNG downloader. No build step, no runtime dependencies.
+Free 3D Minecraft Java Edition skin and cape viewer and PNG downloader. No build step, no runtime dependencies.
 
 Live: https://grabmcskin.us.ci/
 

@@ -3,16 +3,107 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="3D Minecraft Java Edition skin viewer and PNG downloader." />
+<meta name="description" content="Grab MC Skin lets you search any Minecraft Java Edition username, preview the latest skin and cape in 3D, and download the PNG instantly. Free, fast, no sign-up." />
+<meta name="keywords" content="grab mc skin, minecraft skin viewer, minecraft skin downloader, 3d minecraft skin viewer, download minecraft skin png, minecraft cape viewer, slim alex skin" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
 <meta name="author" content="@axolotldeveloper" />
 <meta name="theme-color" content="#0f172a" />
-<meta property="og:title" content="Skin Viewer" />
-<meta property="og:description" content="3D Minecraft Java Edition skin viewer and PNG downloader." />
+<meta property="og:site_name" content="Grab MC Skin" />
+<meta property="og:title" content="Grab MC Skin - 3D Minecraft Skin Viewer & Downloader" />
+<meta property="og:description" content="Search any Minecraft Java Edition username, inspect the latest skin and cape in 3D, and download the PNG instantly. Free with no sign-up." />
 <meta property="og:type" content="website" />
+<meta property="og:locale" content="en_US" />
 <meta property="og:url" content="https://grabmcskin.us.ci/" />
+<meta property="og:image" content="https://grabmcskin.us.ci/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Grab MC Skin 3D Minecraft skin viewer preview" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Grab MC Skin - 3D Minecraft Skin Viewer & Downloader" />
+<meta name="twitter:description" content="Search any Minecraft Java Edition username, preview the latest skin and cape in 3D, and download the PNG instantly." />
+<meta name="twitter:image" content="https://grabmcskin.us.ci/og-image.png" />
+<meta name="twitter:creator" content="@axolotldeveloper" />
 <link rel="canonical" href="https://grabmcskin.us.ci/" />
-<title>Skin Viewer</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11l9-5z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M7 11l9 5 9-5M16 16v10' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="manifest" href="/site.webmanifest" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<title>Grab MC Skin - 3D Minecraft Skin Viewer &amp; Downloader</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Grab MC Skin",
+      "alternateName": ["grab mc skin", "GrabMCSkin", "Sana MC Skins"],
+      "url": "https://grabmcskin.us.ci/",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://grabmcskin.us.ci/?user={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "name": "Grab MC Skin",
+      "url": "https://grabmcskin.us.ci/",
+      "description": "Free 3D Minecraft Java Edition skin and cape viewer and PNG downloader. No sign-up required.",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript and WebGL (Canvas 2D fallback supported)",
+      "image": "https://grabmcskin.us.ci/og-image.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@type": "Person",
+        "name": "AxolotlDeveloper",
+        "url": "https://github.com/axolotlsdeveloper-hub"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I grab a Minecraft skin by username?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Type any Minecraft Java Edition username into the search box at the top of Grab MC Skin and press Load. The viewer fetches the latest skin texture, displays it in 3D, and lets you download the raw PNG file in one click."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Grab MC Skin pull the latest skin update?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Each lookup queries multiple CORS-enabled Mojang profile proxies in parallel with cache disabled and chooses the response with the newest signed Mojang profile timestamp."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are capes, Slim (Alex) arms, and legacy 64x32 skins supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Players wearing capes get live cloth cape physics plus a cape download button. Classic (4px) and Slim (3px) arm models are detected automatically, and legacy 64x32 skins can be converted to modern 64x64 PNGs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Grab MC Skin free and safe to use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Grab MC Skin is free, requires no account, and runs completely in your browser with no tracking or backend storage. Any PNG you upload stays in local browser memory."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -69,7 +160,7 @@
   }
 
   .app {
-    min-height: 100%;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
   }
@@ -828,6 +919,139 @@
     color: var(--border-strong);
   }
 
+  .about {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 56px 24px 48px;
+  }
+
+  .about-inner {
+    max-width: 980px;
+    margin: 0 auto;
+  }
+
+  .about h1 {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+
+  .about-lead {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-secondary);
+    max-width: 680px;
+    margin-bottom: 32px;
+  }
+
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .feature-card {
+    padding: 18px 20px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+
+  .feature-card h2 {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .feature-card p {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .faq-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .faq-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    padding: 0 16px;
+  }
+
+  .faq-item summary {
+    padding: 13px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item summary::after {
+    content: "+";
+    font-size: 16px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] summary::after {
+    content: "-";
+  }
+
+  .faq-item p {
+    padding-bottom: 14px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+
+  .about-foot {
+    margin-top: 32px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .about-foot a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .about-foot a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
   #fileInput { display: none; }
 
   @media (max-width: 960px) {
@@ -860,6 +1084,8 @@
     .toolbar { gap: 1px; padding: 3px; }
     .tb-btn { padding: 6px 8px; font-size: 12px; }
     .toast { right: 16px; left: 16px; max-width: none; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .about { padding: 40px 16px 36px; }
   }
 </style>
 </head>
@@ -875,7 +1101,7 @@
           <path d="M12 12v10"/>
         </svg>
       </div>
-      <span class="brand-name">Skin Viewer</span>
+      <span class="brand-name">Grab MC Skin</span>
     </div>
 
     <form class="header-search" id="searchForm" autocomplete="off">
@@ -1052,6 +1278,53 @@
     <a href="https://github.com/axolotlsdeveloper-hub/sana-mc-skins" target="_blank" rel="noopener noreferrer">Source</a>
   </footer>
 </div>
+
+<section class="about" aria-labelledby="aboutTitle">
+  <div class="about-inner">
+    <h1 id="aboutTitle">Grab MC Skin</h1>
+    <p class="about-lead">Free 3D Minecraft Java Edition skin and cape viewer. Enter any username to inspect the latest texture in real time and download the PNG file instantly.</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h2>Interactive 3D Viewer</h2>
+        <p>Orbit, zoom, switch animations, toggle outer layers, and preview capes with cloth physics directly in WebGL with crisp pixel rendering.</p>
+      </div>
+      <div class="feature-card">
+        <h2>Latest Skin Lookups</h2>
+        <p>Queries multiple CORS-enabled Mojang profile proxies in parallel and selects the response with the newest signed timestamp.</p>
+      </div>
+      <div class="feature-card">
+        <h2>One-Click Downloads</h2>
+        <p>Save the original skin PNG, cape PNG, a 2x transparent 3D snapshot, or convert legacy 64x32 skins to modern 64x64 format.</p>
+      </div>
+    </div>
+
+    <h2 class="faq-title">Frequently asked questions</h2>
+    <div class="faq-list">
+      <details class="faq-item">
+        <summary>How do I grab a Minecraft skin by username?</summary>
+        <p>Type any Minecraft Java Edition username into the search box at the top of Grab MC Skin and press Load. The viewer fetches the latest skin texture, displays it in 3D, and lets you download the raw PNG file in one click.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does Grab MC Skin pull the latest skin update?</summary>
+        <p>Yes. Each lookup queries multiple CORS-enabled Mojang profile proxies in parallel with cache disabled and chooses the response with the newest signed Mojang profile timestamp.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Are capes, Slim (Alex) arms, and legacy 64x32 skins supported?</summary>
+        <p>Yes. Players wearing capes get live cloth cape physics plus a cape download button. Classic (4px) and Slim (3px) arm models are detected automatically, and legacy 64x32 skins can be converted to modern 64x64 PNGs.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Is Grab MC Skin free and safe to use?</summary>
+        <p>Yes. Grab MC Skin is free, requires no account, and runs completely in your browser with no tracking or backend storage. Any PNG you upload stays in local browser memory.</p>
+      </details>
+    </div>
+
+    <div class="about-foot">
+      <span>Not affiliated with Mojang or Microsoft.</span>
+      <span>Made by <a href="https://github.com/axolotlsdeveloper-hub" target="_blank" rel="noopener noreferrer">@axolotldeveloper</a></span>
+    </div>
+  </div>
+</section>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

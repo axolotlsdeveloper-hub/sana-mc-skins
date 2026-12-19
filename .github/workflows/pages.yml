@@ -32,7 +32,7 @@ jobs:
       - name: Prepare publish artifact
         run: |
           mkdir -p _site
-          cp index.html .nojekyll CNAME _site/
+          cp index.html .nojekyll CNAME robots.txt sitemap.xml site.webmanifest og-image.png apple-touch-icon.png icon-192.png icon-512.png favicon-48.png _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
