@@ -1,0 +1,2604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Inspect any Minecraft Java Edition skin in 3D with live cape physics, always-fresh Mojang texture lookups, and instant PNG downloads." />
+<meta name="theme-color" content="#0f172a" />
+<meta property="og:title" content="Skin Viewer — 3D Minecraft Skin Inspector" />
+<meta property="og:description" content="Inspect any Minecraft Java Edition skin in 3D with live cape physics, always-fresh Mojang texture lookups, and instant PNG downloads." />
+<meta property="og:type" content="website" />
+<title>Skin Viewer — 3D Minecraft Skin Inspector</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11l9-5z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M7 11l9 5 9-5M16 16v10' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --surface-hover: #e2e8f0;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --ink: #0f172a;
+    --ink-secondary: #475569;
+    --ink-muted: #64748b;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --focus-ring: rgba(37, 99, 235, 0.22);
+    --success: #059669;
+    --warn: #d97706;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.02);
+    --shadow-float: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .app {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    height: 58px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .brand-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+  }
+
+  .brand-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .header-search {
+    flex: 1;
+    max-width: 440px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 11px;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 36px;
+    padding: 0 38px 0 35px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: 13.5px;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .search-input::placeholder {
+    color: #94a3b8;
+  }
+
+  .search-input:focus {
+    outline: none;
+    background: var(--surface);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--focus-ring);
+  }
+
+  .kbd {
+    position: absolute;
+    right: 9px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 5px;
+    padding: 1px 5px;
+    pointer-events: none;
+  }
+
+  .search-input:focus + .kbd,
+  .search-input:not(:placeholder-shown) + .kbd {
+    opacity: 0;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Buttons */
+  .btn {
+    appearance: none;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+    user-select: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.08s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    border-color: #94a3b8;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+
+  .btn-dark {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+
+  .btn-dark:hover:not(:disabled) {
+    background: #1e293b;
+    border-color: #1e293b;
+  }
+
+  .btn-ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-subtle);
+    border-color: transparent;
+    color: var(--ink);
+  }
+
+  .btn-icon {
+    width: 36px;
+    padding: 0;
+  }
+
+  .btn-sm {
+    height: 28px;
+    padding: 0 9px;
+    font-size: 12px;
+    border-radius: 7px;
+  }
+
+  /* Workspace Grid */
+  .workspace {
+    flex: 1;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 18px 24px 22px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* 3D Viewport */
+  .viewport-card {
+    overflow: hidden;
+    display: flex;
+    min-height: 460px;
+  }
+
+  .viewport {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: clamp(460px, calc(100vh - 100px), 780px);
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .viewport:active {
+    cursor: grabbing;
+  }
+
+  .viewport.bg-light {
+    background: radial-gradient(circle at 50% 40%, #ffffff 0%, #f1f5f9 70%, #e6ecf2 100%);
+  }
+
+  .viewport.bg-dark {
+    background: radial-gradient(circle at 50% 38%, #283142 0%, #161b26 70%, #0f131b 100%);
+  }
+
+  .viewport.bg-transparent {
+    background-color: #f1f5f9;
+    background-image:
+      linear-gradient(45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(-45deg, #e2e8f0 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e2e8f0 75%),
+      linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+  }
+
+  #skinCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  /* Backdrop Dots */
+  .backdrop-bar {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 6;
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+  }
+
+  .viewport.bg-dark .backdrop-bar {
+    background: rgba(15, 19, 27, 0.72);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(15, 23, 42, 0.22);
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .swatch:hover { transform: scale(1.12); }
+  .swatch.active { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--primary); }
+  .swatch[data-bg="light"] { background: #ffffff; }
+  .swatch[data-bg="dark"] { background: #1e293b; }
+  .swatch[data-bg="transparent"] {
+    background: conic-gradient(#cbd5e1 90deg, #fff 90deg 180deg, #cbd5e1 180deg 270deg, #fff 270deg);
+  }
+
+  /* Subtle floating toolbar */
+  .toolbar {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 4px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    box-shadow: var(--shadow-float);
+    max-width: calc(100% - 24px);
+    overflow-x: auto;
+  }
+
+  .viewport.bg-dark .toolbar {
+    background: rgba(18, 24, 34, 0.82);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .tb-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+
+  .tb-btn:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: var(--ink);
+  }
+
+  .tb-btn.active {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .tb-btn.toggled {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .viewport.bg-dark .tb-btn { color: #cbd5e1; }
+  .viewport.bg-dark .tb-btn:hover { background: rgba(255,255,255,0.09); color: #fff; }
+  .viewport.bg-dark .tb-btn.active { background: #fff; color: #0f172a; }
+  .viewport.bg-dark .tb-btn.toggled { background: rgba(59,130,246,0.28); color: #93c5fd; }
+
+  .tb-divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(15, 23, 42, 0.12);
+    margin: 0 4px;
+    flex-shrink: 0;
+  }
+
+  .viewport.bg-dark .tb-divider {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Loading & Drop Overlays */
+  .loading-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(248, 250, 252, 0.45);
+    backdrop-filter: blur(2px);
+    pointer-events: none;
+  }
+
+  .viewport.bg-dark .loading-overlay {
+    background: rgba(15, 19, 27, 0.45);
+  }
+
+  .loading-overlay.show { display: flex; }
+
+  .loading-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-float);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .spinner {
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.65s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .drop-overlay {
+    position: absolute;
+    inset: 12px;
+    z-index: 12;
+    border-radius: 10px;
+    border: 2px dashed var(--primary);
+    background: rgba(239, 246, 255, 0.94);
+    color: #1e3a8a;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .drop-overlay.show { display: flex; }
+
+  /* Floating Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 24px;
+    z-index: 50;
+    max-width: 340px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-float);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .toast.error {
+    background: var(--danger);
+  }
+
+  /* Inspector Sidebar */
+  .inspector {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .section {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section:last-child {
+    border-bottom: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .link-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--primary);
+    cursor: pointer;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  /* Player Profile */
+  .profile {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 14px;
+  }
+
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  #avatarCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .profile-info {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .profile-name {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .uuid-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .uuid {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .copy-inline {
+    border: none;
+    background: transparent;
+    padding: 2px;
+    color: var(--ink-muted);
+    cursor: pointer;
+    border-radius: 4px;
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .copy-inline:hover {
+    color: var(--ink);
+    background: var(--surface-subtle);
+  }
+
+  .freshness {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-bottom: 14px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    flex-shrink: 0;
+  }
+  .status-dot.live { background: var(--success); }
+  .status-dot.stale { background: var(--warn); }
+
+  /* Inline error */
+  .inline-error {
+    display: none;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: var(--danger);
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .inline-error.show { display: block; }
+
+  /* Downloads */
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .actions-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Segmented Control */
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+
+  .segmented.compact {
+    display: inline-flex;
+    margin-bottom: 0;
+    padding: 2px;
+  }
+
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  .segmented.compact .seg-btn {
+    padding: 3px 9px;
+    font-size: 11.5px;
+  }
+
+  /* Layer toggles */
+  .layer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .layer-chip {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--ink-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.12s ease;
+  }
+
+  .layer-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .layer-chip.on {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+
+  .layer-chip:disabled {
+    display: none;
+  }
+
+  /* Texture Preview */
+  .texture-well {
+    flex: 1;
+    min-height: 152px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background-color: #f8fafc;
+    background-image:
+      linear-gradient(45deg, #eef2f6 25%, transparent 25%),
+      linear-gradient(-45deg, #eef2f6 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #eef2f6 75%),
+      linear-gradient(-45deg, transparent 75%, #eef2f6 75%);
+    background-size: 14px 14px;
+    background-position: 0 0, 0 7px, 7px -7px, -7px 0;
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #preview2d {
+    width: 144px;
+    height: 144px;
+    image-rendering: pixelated;
+    object-fit: contain;
+  }
+
+  #preview2d.ratio-2-1 {
+    width: 248px;
+    height: 124px;
+  }
+
+  .texture-foot {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+  }
+
+  #fileInput { display: none; }
+
+  /* Responsive */
+  @media (max-width: 960px) {
+    .header {
+      flex-wrap: wrap;
+      height: auto;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    .header-search {
+      order: 3;
+      max-width: none;
+      width: 100%;
+    }
+    .workspace {
+      grid-template-columns: 1fr;
+      padding: 14px 16px 24px;
+    }
+    .viewport-card {
+      min-height: 0;
+    }
+    .viewport {
+      min-height: 400px;
+      height: 52vh;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .brand-name { font-size: 14px; }
+    .toolbar { gap: 1px; padding: 3px; }
+    .tb-btn { padding: 6px 8px; font-size: 12px; }
+    .toast { right: 16px; left: 16px; max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+          <path d="M3 7l9 5 9-5"/>
+          <path d="M12 12v10"/>
+        </svg>
+      </div>
+      <span class="brand-name">Skin Viewer</span>
+    </div>
+
+    <form class="header-search" id="searchForm" autocomplete="off">
+      <div class="search-wrap">
+        <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          id="usernameInput"
+          class="search-input"
+          type="text"
+          maxlength="16"
+          placeholder="Search Minecraft username"
+          aria-label="Minecraft username"
+          spellcheck="false"
+        />
+        <span class="kbd" aria-hidden="true">/</span>
+      </div>
+      <button class="btn btn-dark" id="searchBtn" type="submit">Load</button>
+      <button class="btn btn-icon" id="refreshBtn" type="button" title="Refresh latest skin" aria-label="Refresh latest skin">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/>
+          <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+        </svg>
+      </button>
+    </form>
+
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="uploadBtn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        Upload
+      </button>
+      <input type="file" id="fileInput" accept="image/png" />
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <section class="card viewport-card" aria-label="3D skin preview">
+      <div class="viewport bg-light" id="viewport">
+
+        <div class="backdrop-bar" id="backdropBar" role="group" aria-label="Studio background">
+          <button class="swatch active" data-bg="light" type="button" title="Light" aria-label="Light studio"></button>
+          <button class="swatch" data-bg="dark" type="button" title="Dark" aria-label="Dark studio"></button>
+          <button class="swatch" data-bg="transparent" type="button" title="Transparent" aria-label="Transparent grid"></button>
+        </div>
+
+        <canvas id="skinCanvas"></canvas>
+
+        <div class="toolbar" id="toolbar" role="toolbar" aria-label="Animation and camera controls">
+          <button class="tb-btn active" data-action="pose" data-val="idle" type="button" aria-pressed="true">Idle</button>
+          <button class="tb-btn" data-action="pose" data-val="walk" type="button" aria-pressed="false">Walk</button>
+          <button class="tb-btn" data-action="pose" data-val="run" type="button" aria-pressed="false">Run</button>
+          <button class="tb-btn" data-action="pose" data-val="static" type="button" aria-pressed="false">Static</button>
+          <span class="tb-divider" aria-hidden="true"></span>
+          <button class="tb-btn toggled" id="rotateBtn" data-action="rotate" type="button" aria-pressed="true">Rotate</button>
+          <button class="tb-btn" data-action="reset" type="button">Reset</button>
+        </div>
+
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="loading-pill">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="loadingText">Loading skin…</span>
+          </div>
+        </div>
+
+        <div class="drop-overlay" id="dropOverlay">
+          <strong style="font-size:14.5px;">Drop PNG skin file</strong>
+          <span style="font-size:12.5px; opacity:0.8;">64&times;64, 64&times;32, or HD square</span>
+        </div>
+
+      </div>
+    </section>
+
+    <aside class="card inspector" aria-label="Skin details and controls">
+
+      <div class="section">
+        <div class="profile">
+          <div class="avatar">
+            <canvas id="avatarCanvas" width="8" height="8" aria-label="Player head preview"></canvas>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name" id="playerName">Steve</div>
+            <div class="uuid-line">
+              <span class="uuid" id="playerUuid">Default skin</span>
+              <button class="copy-inline" id="copyUuidBtn" type="button" title="Copy UUID" aria-label="Copy UUID" style="display:none;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="freshness">
+          <span class="status-dot" id="freshDot" aria-hidden="true"></span>
+          <span id="freshText">Built-in default · Offline ready</span>
+        </div>
+
+        <div class="inline-error" id="inlineError" role="alert"></div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="downloadSkinBtn" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Skin
+          </button>
+          <div class="actions-row">
+            <button class="btn" id="export3dBtn" type="button">Export 3D PNG</button>
+            <button class="btn" id="downloadCapeBtn" type="button" style="display:none;">Download Cape</button>
+          </div>
+          <button class="btn btn-sm" id="convert64Btn" type="button" style="display:none;">
+            Convert legacy to 64&times;64 PNG
+          </button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="section-label">Model &amp; Overlays</span>
+          <button class="link-btn" id="toggleAllLayersBtn" type="button">Hide all</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Arm model">
+          <button class="seg-btn active" id="classicBtn" type="button" aria-pressed="true">Classic (4px)</button>
+          <button class="seg-btn" id="slimBtn" type="button" aria-pressed="false">Slim (3px)</button>
+        </div>
+
+        <div class="layer-grid" id="layerGrid">
+          <button class="layer-chip on" data-layer="hat" type="button" aria-pressed="true">Hat</button>
+          <button class="layer-chip on" data-layer="jacket" type="button" aria-pressed="true">Jacket</button>
+          <button class="layer-chip on" data-layer="sleeves" type="button" aria-pressed="true">Sleeves</button>
+          <button class="layer-chip on" data-layer="pants" type="button" aria-pressed="true">Pants</button>
+          <button class="layer-chip on" data-layer="cape" id="capeLayerBtn" type="button" aria-pressed="true" disabled>Cape</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <span class="section-label">Texture</span>
+          <div class="segmented compact" id="sheetTabs" style="display:none;">
+            <button class="seg-btn active" id="tabSkinBtn" type="button">Skin</button>
+            <button class="seg-btn" id="tabCapeBtn" type="button">Cape</button>
+          </div>
+        </div>
+
+        <div class="texture-well">
+          <canvas id="preview2d" width="64" height="64"></canvas>
+        </div>
+
+        <div class="texture-foot">
+          <span id="texMeta">64&times;64 · Classic</span>
+          <button class="copy-inline" id="copyUrlBtn" type="button" title="Copy direct PNG URL" aria-label="Copy texture URL" style="display:none;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </aside>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     CONFIG & STATE
+     ========================================================================= */
+  const CAPE_SEGMENTS = 10;
+  const CAPE_SEG_LEN = 16 / CAPE_SEGMENTS;
+  const CAPE_WIDTH = 10;
+  const CAPE_THICK = 0.85;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const state = {
+    username: 'Steve',
+    uuid: null,
+    skinUrl: null,
+    capeUrl: null,
+    skinBlob: null,
+    capeBlob: null,
+    skinCanvas: null,
+    renderSkinCanvas: null,
+    capeCanvas: null,
+    skinWidth: 64,
+    skinHeight: 64,
+    isLegacy32: false,
+    model: 'classic',
+    source: 'Built-in',
+    profileTimestamp: null,
+    sheetTab: 'skin',
+    pose: prefersReducedMotion ? 'static' : 'idle',
+    autoRotate: !prefersReducedMotion,
+    backdrop: 'light',
+    layers: { hat: true, jacket: true, sleeves: true, pants: true, cape: true },
+    camera: { yaw: 0.44, pitch: 0.14, distance: 60, targetY: 16 },
+    prevCamYaw: 0.44,
+    camYawVel: 0,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    touches: new Map(),
+    lastPinch: null,
+    animTime: 0,
+    lastTs: 0,
+    loading: false,
+    fetchToken: 0,
+    webglReady: false
+  };
+
+  const capePhys = {
+    angle: new Float32Array(CAPE_SEGMENTS),
+    angVel: new Float32Array(CAPE_SEGMENTS),
+    sway: new Float32Array(CAPE_SEGMENTS),
+    swayVel: new Float32Array(CAPE_SEGMENTS),
+    reset() {
+      for (let i = 0; i < CAPE_SEGMENTS; i++) {
+        this.angle[i] = 0.14 + i * 0.012;
+        this.angVel[i] = 0;
+        this.sway[i] = 0;
+        this.swayVel[i] = 0;
+      }
+    }
+  };
+  capePhys.reset();
+
+  const el = {
+    searchForm: document.getElementById('searchForm'),
+    usernameInput: document.getElementById('usernameInput'),
+    searchBtn: document.getElementById('searchBtn'),
+    refreshBtn: document.getElementById('refreshBtn'),
+    uploadBtn: document.getElementById('uploadBtn'),
+    fileInput: document.getElementById('fileInput'),
+    viewport: document.getElementById('viewport'),
+    backdropBar: document.getElementById('backdropBar'),
+    skinCanvas: document.getElementById('skinCanvas'),
+    toolbar: document.getElementById('toolbar'),
+    rotateBtn: document.getElementById('rotateBtn'),
+    loadingOverlay: document.getElementById('loadingOverlay'),
+    loadingText: document.getElementById('loadingText'),
+    dropOverlay: document.getElementById('dropOverlay'),
+    avatarCanvas: document.getElementById('avatarCanvas'),
+    playerName: document.getElementById('playerName'),
+    playerUuid: document.getElementById('playerUuid'),
+    copyUuidBtn: document.getElementById('copyUuidBtn'),
+    freshDot: document.getElementById('freshDot'),
+    freshText: document.getElementById('freshText'),
+    inlineError: document.getElementById('inlineError'),
+    downloadSkinBtn: document.getElementById('downloadSkinBtn'),
+    export3dBtn: document.getElementById('export3dBtn'),
+    downloadCapeBtn: document.getElementById('downloadCapeBtn'),
+    convert64Btn: document.getElementById('convert64Btn'),
+    classicBtn: document.getElementById('classicBtn'),
+    slimBtn: document.getElementById('slimBtn'),
+    layerGrid: document.getElementById('layerGrid'),
+    capeLayerBtn: document.getElementById('capeLayerBtn'),
+    toggleAllLayersBtn: document.getElementById('toggleAllLayersBtn'),
+    sheetTabs: document.getElementById('sheetTabs'),
+    tabSkinBtn: document.getElementById('tabSkinBtn'),
+    tabCapeBtn: document.getElementById('tabCapeBtn'),
+    preview2d: document.getElementById('preview2d'),
+    texMeta: document.getElementById('texMeta'),
+    copyUrlBtn: document.getElementById('copyUrlBtn'),
+    toast: document.getElementById('toast')
+  };
+
+  /* =========================================================================
+     HELPERS & BUILT-IN OFFLINE SKIN
+     ========================================================================= */
+  const makeCanvas = (w, h) => {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    return c;
+  };
+
+  function seededRand(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function createDefaultSteve() {
+    const c = makeCanvas(64, 64);
+    const ctx = c.getContext('2d');
+    const rnd = seededRand(314);
+    const fill = (x, y, w, h, pal) => {
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          ctx.fillStyle = pal[Math.floor(rnd() * pal.length)];
+          ctx.fillRect(x + i, y + j, 1, 1);
+        }
+      }
+    };
+    const skin = ['#c9966f', '#bf8b64', '#d4a078', '#b47f59'];
+    const hair = ['#3e2817', '#4c321d', '#332011', '#583b24'];
+    const shirt = ['#1f9aa6', '#188894', '#28aab8', '#157782'];
+    const pants = ['#383b8a', '#303278', '#42469e', '#282a66'];
+    const shoes = ['#545454', '#464646', '#616161'];
+
+    fill(0, 0, 32, 16, hair);
+    ctx.clearRect(0, 0, 8, 8);
+    ctx.clearRect(24, 0, 8, 8);
+    fill(8, 8, 8, 8, skin);
+    fill(8, 8, 8, 2, hair);
+    ctx.fillStyle = hair[0]; ctx.fillRect(8, 10, 1, 1); ctx.fillRect(15, 10, 1, 1);
+    ctx.fillStyle = '#fff'; ctx.fillRect(9, 12, 1, 1); ctx.fillRect(14, 12, 1, 1);
+    ctx.fillStyle = '#4a38a8'; ctx.fillRect(10, 12, 1, 1); ctx.fillRect(13, 12, 1, 1);
+    ctx.fillStyle = '#9c6848'; ctx.fillRect(11, 13, 2, 1);
+    ctx.fillStyle = '#7a4532'; ctx.fillRect(10, 14, 4, 1);
+    ctx.fillStyle = '#4c321d'; ctx.fillRect(10, 15, 4, 1); ctx.fillRect(10, 14, 1, 1); ctx.fillRect(13, 14, 1, 1);
+    fill(2, 11, 6, 5, skin); fill(16, 11, 6, 5, skin);
+    fill(0, 8, 8, 3, hair); fill(16, 8, 8, 3, hair);
+    fill(0, 10, 2, 4, hair); fill(22, 10, 2, 4, hair);
+    fill(16, 0, 8, 8, skin);
+
+    fill(20, 16, 8, 4, shirt); fill(28, 16, 8, 4, pants);
+    fill(16, 20, 24, 12, shirt);
+    ctx.fillStyle = skin[0]; ctx.fillRect(22, 20, 4, 1); ctx.fillRect(23, 21, 2, 1);
+    ctx.fillStyle = pants[0]; ctx.fillRect(20, 31, 8, 1); ctx.fillRect(32, 31, 8, 1);
+
+    const arm = (ux, uy) => {
+      fill(ux + 4, uy, 4, 4, shirt); fill(ux + 8, uy, 4, 4, skin);
+      fill(ux, uy + 4, 16, 4, shirt); fill(ux, uy + 8, 16, 8, skin);
+    };
+    arm(40, 16); arm(32, 48);
+
+    const leg = (ux, uy) => {
+      fill(ux + 4, uy, 4, 4, pants); fill(ux + 8, uy, 4, 4, shoes);
+      fill(ux, uy + 4, 16, 10, pants); fill(ux, uy + 14, 16, 2, shoes);
+    };
+    leg(0, 16); leg(16, 48);
+    return c;
+  }
+
+  /* =========================================================================
+     MATRIX MATH & GEOMETRY
+     ========================================================================= */
+  const Mat4 = {
+    identity() {
+      const m = new Float32Array(16);
+      m[0] = m[5] = m[10] = m[15] = 1;
+      return m;
+    },
+    multiply(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        const b0 = b[c*4], b1 = b[c*4+1], b2 = b[c*4+2], b3 = b[c*4+3];
+        out[c*4]   = a[0]*b0 + a[4]*b1 + a[8]*b2  + a[12]*b3;
+        out[c*4+1] = a[1]*b0 + a[5]*b1 + a[9]*b2  + a[13]*b3;
+        out[c*4+2] = a[2]*b0 + a[6]*b1 + a[10]*b2 + a[14]*b3;
+        out[c*4+3] = a[3]*b0 + a[7]*b1 + a[11]*b2 + a[15]*b3;
+      }
+      return out;
+    },
+    perspective(fovRad, aspect, near, far) {
+      const f = 1 / Math.tan(fovRad / 2);
+      const nf = 1 / (near - far);
+      const m = new Float32Array(16);
+      m[0] = f / aspect; m[5] = f;
+      m[10] = (far + near) * nf; m[11] = -1;
+      m[14] = (2 * far * near) * nf;
+      return m;
+    },
+    lookAt(eye, target, up) {
+      let zx = eye[0] - target[0], zy = eye[1] - target[1], zz = eye[2] - target[2];
+      let zlen = Math.hypot(zx, zy, zz) || 1;
+      zx /= zlen; zy /= zlen; zz /= zlen;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      let xlen = Math.hypot(xx, xy, xz) || 1;
+      xx /= xlen; xy /= xlen; xz /= xlen;
+      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      const m = new Float32Array(16);
+      m[0] = xx; m[4] = xy; m[8]  = xz; m[12] = -(xx*eye[0] + xy*eye[1] + xz*eye[2]);
+      m[1] = yx; m[5] = yy; m[9]  = yz; m[13] = -(yx*eye[0] + yy*eye[1] + yz*eye[2]);
+      m[2] = zx; m[6] = zy; m[10] = zz; m[14] = -(zx*eye[0] + zy*eye[1] + zz*eye[2]);
+      m[15] = 1;
+      return m;
+    },
+    translate(m, x, y, z) {
+      const t = Mat4.identity(); t[12] = x; t[13] = y; t[14] = z;
+      return Mat4.multiply(m, t);
+    },
+    rotateX(m, rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      const r = Mat4.identity(); r[5] = c; r[6] = s; r[9] = -s; r[10] = c;
+      return Mat4.multiply(m, r);
+    },
+    rotateY(m, rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      const r = Mat4.identity(); r[0] = c; r[2] = -s; r[8] = s; r[10] = c;
+      return Mat4.multiply(m, r);
+    },
+    rotateZ(m, rad) {
+      const c = Math.cos(rad), s = Math.sin(rad);
+      const r = Mat4.identity(); r[0] = c; r[1] = s; r[4] = -s; r[5] = c;
+      return Mat4.multiply(m, r);
+    }
+  };
+
+  function createBoxGeometry(x0, y0, z0, x1, y1, z1, u, v, w, h, d, texW, texH, mirrorX = false) {
+    const epsU = 0.02 / texW, epsV = 0.02 / texH;
+    const uvRect = (rx, ry, rw, rh, flipH = false) => {
+      let u0 = rx / texW + epsU, u1 = (rx + rw) / texW - epsU;
+      const v0 = ry / texH + epsV, v1 = (ry + rh) / texH - epsV;
+      if (flipH) { const t = u0; u0 = u1; u1 = t; }
+      return [u0, v0, u1, v1];
+    };
+
+    const positions = [], normals = [], uvs = [], indices = [];
+    let vi = 0;
+    const pushFace = (p0, p1, p2, p3, n, uv) => {
+      positions.push(...p0, ...p1, ...p2, ...p3);
+      normals.push(...n, ...n, ...n, ...n);
+      const [u0, v0, u1, v1] = uv;
+      uvs.push(u0, v1, u1, v1, u1, v0, u0, v0);
+      indices.push(vi, vi+1, vi+2, vi, vi+2, vi+3);
+      vi += 4;
+    };
+
+    pushFace([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1], [0,0,1],  uvRect(u+d, v+d, w, h, mirrorX));
+    pushFace([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0], [0,0,-1], uvRect(u+d+w+d, v+d, w, h, mirrorX));
+    pushFace([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0], [-1,0,0], uvRect(mirrorX ? u+d+w : u, v+d, d, h, mirrorX));
+    pushFace([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1], [1,0,0],  uvRect(mirrorX ? u : u+d+w, v+d, d, h, mirrorX));
+    pushFace([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0], [0,1,0],  uvRect(u+d, v, w, d, mirrorX));
+    pushFace([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1], [0,-1,0], uvRect(u+d+w, v, w, d, mirrorX));
+
+    return {
+      positions: new Float32Array(positions),
+      normals: new Float32Array(normals),
+      uvs: new Float32Array(uvs),
+      indices: new Uint16Array(indices)
+    };
+  }
+
+  function createCapeBuffers(texW = 64, texH = 32) {
+    const faceCount = CAPE_SEGMENTS * 4 + 2;
+    const positions = new Float32Array(faceCount * 12);
+    const normals = new Float32Array(faceCount * 12);
+    const uvs = new Float32Array(faceCount * 8);
+    const indices = new Uint16Array(faceCount * 6);
+
+    const eU = 0.02 / texW, eV = 0.02 / texH;
+    let vi = 0, ii = 0, ui = 0;
+    const quadUV = (u0, v0, u1, v1) => {
+      uvs[ui++] = u0; uvs[ui++] = v1;
+      uvs[ui++] = u1; uvs[ui++] = v1;
+      uvs[ui++] = u1; uvs[ui++] = v0;
+      uvs[ui++] = u0; uvs[ui++] = v0;
+      indices[ii++] = vi; indices[ii++] = vi+1; indices[ii++] = vi+2;
+      indices[ii++] = vi; indices[ii++] = vi+2; indices[ii++] = vi+3;
+      vi += 4;
+    };
+
+    for (let i = 0; i < CAPE_SEGMENTS; i++) {
+      const v0 = (1 + (i / CAPE_SEGMENTS) * 16) / texH + (i === 0 ? eV : 0);
+      const v1 = (1 + ((i + 1) / CAPE_SEGMENTS) * 16) / texH - (i === CAPE_SEGMENTS - 1 ? eV : 0);
+      quadUV(1/texW+eU,  v0, 11/texW-eU, v1);
+      quadUV(12/texW+eU, v0, 22/texW-eU, v1);
+      quadUV(0/texW+eU,  v0, 1/texW-eU,  v1);
+      quadUV(11/texW+eU, v0, 12/texW-eU, v1);
+    }
+    quadUV(1/texW+eU,  eV, 11/texW-eU, 1/texH-eV);
+    quadUV(11/texW+eU, eV, 21/texW-eU, 1/texH-eV);
+    return { positions, normals, uvs, indices, count: indices.length };
+  }
+
+  function updateCapeVertices(buf) {
+    const cx = new Float32Array(CAPE_SEGMENTS + 1);
+    const cy = new Float32Array(CAPE_SEGMENTS + 1);
+    const cz = new Float32Array(CAPE_SEGMENTS + 1);
+    const nx = new Float32Array(CAPE_SEGMENTS + 1);
+    const ny = new Float32Array(CAPE_SEGMENTS + 1);
+    const nz = new Float32Array(CAPE_SEGMENTS + 1);
+
+    for (let i = 0; i < CAPE_SEGMENTS; i++) {
+      const a = capePhys.angle[i], sw = capePhys.sway[i];
+      cx[i+1] = cx[i] + CAPE_SEG_LEN * Math.sin(sw);
+      cy[i+1] = cy[i] - CAPE_SEG_LEN * Math.cos(a) * Math.cos(sw);
+      cz[i+1] = cz[i] - CAPE_SEG_LEN * Math.sin(a);
+    }
+    for (let i = 0; i <= CAPE_SEGMENTS; i++) {
+      const a = i === 0 ? capePhys.angle[0]
+        : i === CAPE_SEGMENTS ? capePhys.angle[CAPE_SEGMENTS - 1]
+        : 0.5 * (capePhys.angle[i - 1] + capePhys.angle[i]);
+      nx[i] = 0; ny[i] = Math.sin(a); nz[i] = -Math.cos(a);
+    }
+
+    const hw = CAPE_WIDTH * 0.5;
+    const pos = buf.positions, nrm = buf.normals;
+    let pi = 0, ni = 0;
+    const quad = (x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, nx0,ny0,nz0, nx1,ny1,nz1) => {
+      pos[pi++]=x0; pos[pi++]=y0; pos[pi++]=z0;
+      pos[pi++]=x1; pos[pi++]=y1; pos[pi++]=z1;
+      pos[pi++]=x2; pos[pi++]=y2; pos[pi++]=z2;
+      pos[pi++]=x3; pos[pi++]=y3; pos[pi++]=z3;
+      nrm[ni++]=nx0; nrm[ni++]=ny0; nrm[ni++]=nz0;
+      nrm[ni++]=nx0; nrm[ni++]=ny0; nrm[ni++]=nz0;
+      nrm[ni++]=nx1; nrm[ni++]=ny1; nrm[ni++]=nz1;
+      nrm[ni++]=nx1; nrm[ni++]=ny1; nrm[ni++]=nz1;
+    };
+
+    for (let i = 0; i < CAPE_SEGMENTS; i++) {
+      const ix0 = cx[i]-hw, ix1 = cx[i]+hw, iy0 = cy[i], iz0 = cz[i];
+      const ox0 = ix0+nx[i]*CAPE_THICK, ox1 = ix1+nx[i]*CAPE_THICK;
+      const oy0 = iy0+ny[i]*CAPE_THICK, oz0 = iz0+nz[i]*CAPE_THICK;
+      const bx0 = cx[i+1]-hw, bx1 = cx[i+1]+hw, by0 = cy[i+1], bz0 = cz[i+1];
+      const obx0 = bx0+nx[i+1]*CAPE_THICK, obx1 = bx1+nx[i+1]*CAPE_THICK;
+      const oby0 = by0+ny[i+1]*CAPE_THICK, obz0 = bz0+nz[i+1]*CAPE_THICK;
+
+      quad(obx1,oby0,obz0, obx0,oby0,obz0, ox0,oy0,oz0, ox1,oy0,oz0, nx[i+1],ny[i+1],nz[i+1], nx[i],ny[i],nz[i]);
+      quad(bx0,by0,bz0, bx1,by0,bz0, ix1,iy0,iz0, ix0,iy0,iz0, -nx[i+1],-ny[i+1],-nz[i+1], -nx[i],-ny[i],-nz[i]);
+      quad(obx0,oby0,obz0, bx0,by0,bz0, ix0,iy0,iz0, ox0,oy0,oz0, -1,0,0, -1,0,0);
+      quad(bx1,by0,bz0, obx1,oby0,obz0, ox1,oy0,oz0, ix1,iy0,iz0, 1,0,0, 1,0,0);
+    }
+
+    quad(
+      cx[0]-hw, cy[0], cz[0], cx[0]+hw, cy[0], cz[0],
+      cx[0]+hw+nx[0]*CAPE_THICK, cy[0]+ny[0]*CAPE_THICK, cz[0]+nz[0]*CAPE_THICK,
+      cx[0]-hw+nx[0]*CAPE_THICK, cy[0]+ny[0]*CAPE_THICK, cz[0]+nz[0]*CAPE_THICK,
+      0,1,0, 0,1,0
+    );
+    const k = CAPE_SEGMENTS, la = capePhys.angle[k - 1];
+    quad(
+      cx[k]-hw+nx[k]*CAPE_THICK, cy[k]+ny[k]*CAPE_THICK, cz[k]+nz[k]*CAPE_THICK,
+      cx[k]+hw+nx[k]*CAPE_THICK, cy[k]+ny[k]*CAPE_THICK, cz[k]+nz[k]*CAPE_THICK,
+      cx[k]+hw, cy[k], cz[k], cx[k]-hw, cy[k], cz[k],
+      0,-Math.cos(la),-Math.sin(la), 0,-Math.cos(la),-Math.sin(la)
+    );
+  }
+
+  /* =========================================================================
+     WEBGL 3D ENGINE (With Context-Loss Recovery & Canvas 2D Fallback)
+     ========================================================================= */
+  const renderer = {
+    gl: null,
+    program: null,
+    shadowProgram: null,
+    u: {}, su: {},
+    skinTex: null, capeTex: null,
+    shadowBuf: null,
+    parts: {},
+    capeData: null, capeGpu: null,
+    fallback2d: null,
+
+    init() {
+      const gl = el.skinCanvas.getContext('webgl', {
+        alpha: true, antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true
+      }) || el.skinCanvas.getContext('experimental-webgl', {
+        alpha: true, antialias: false, preserveDrawingBuffer: true
+      });
+      if (!gl) {
+        state.webglReady = false;
+        this.fallback2d = el.skinCanvas.getContext('2d');
+        return;
+      }
+      this.gl = gl;
+
+      const compile = (type, src) => {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh));
+        return sh;
+      };
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, `
+        attribute vec3 aPos;
+        attribute vec3 aNormal;
+        attribute vec2 aUv;
+        uniform mat4 uProjView;
+        uniform mat4 uModel;
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        void main() {
+          vUv = aUv;
+          vNormal = normalize(mat3(uModel) * aNormal);
+          gl_Position = uProjView * uModel * vec4(aPos, 1.0);
+        }
+      `));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, `
+        precision mediump float;
+        uniform sampler2D uTex;
+        uniform vec3 uLightDir;
+        uniform vec3 uAmbient;
+        uniform vec3 uSunColor;
+        uniform float uPass;
+        varying vec2 vUv;
+        varying vec3 vNormal;
+        void main() {
+          vec4 c = texture2D(uTex, vUv);
+          if (uPass < 0.5) { if (c.a < 0.94) discard; }
+          else { if (c.a <= 0.04 || c.a >= 0.94) discard; }
+          vec3 n = normalize(vNormal);
+          float diff = max(dot(n, uLightDir), 0.0);
+          float fill = max(dot(n, normalize(vec3(-0.6, 0.25, -0.5))), 0.0);
+          float rim  = max(dot(n, normalize(vec3(0.0, 0.4, -1.0))), 0.0);
+          vec3 lit = c.rgb * (uAmbient + uSunColor * (0.34 * diff + 0.14 * fill + 0.06 * rim));
+          gl_FragColor = vec4(min(lit, vec3(1.0)), uPass < 0.5 ? 1.0 : c.a);
+        }
+      `));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+      this.program = prog;
+      this.u = {
+        aPos: gl.getAttribLocation(prog, 'aPos'),
+        aNormal: gl.getAttribLocation(prog, 'aNormal'),
+        aUv: gl.getAttribLocation(prog, 'aUv'),
+        uProjView: gl.getUniformLocation(prog, 'uProjView'),
+        uModel: gl.getUniformLocation(prog, 'uModel'),
+        uTex: gl.getUniformLocation(prog, 'uTex'),
+        uLightDir: gl.getUniformLocation(prog, 'uLightDir'),
+        uAmbient: gl.getUniformLocation(prog, 'uAmbient'),
+        uSunColor: gl.getUniformLocation(prog, 'uSunColor'),
+        uPass: gl.getUniformLocation(prog, 'uPass')
+      };
+
+      const sp = gl.createProgram();
+      gl.attachShader(sp, compile(gl.VERTEX_SHADER, `
+        attribute vec3 aPos;
+        attribute vec2 aLocal;
+        uniform mat4 uProjView;
+        varying vec2 vLocal;
+        void main() { vLocal = aLocal; gl_Position = uProjView * vec4(aPos, 1.0); }
+      `));
+      gl.attachShader(sp, compile(gl.FRAGMENT_SHADER, `
+        precision mediump float;
+        uniform float uStrength;
+        varying vec2 vLocal;
+        void main() {
+          float a = smoothstep(1.0, 0.08, length(vLocal)) * uStrength;
+          gl_FragColor = vec4(0.05, 0.07, 0.13, a);
+        }
+      `));
+      gl.linkProgram(sp);
+      this.shadowProgram = sp;
+      this.su = {
+        aPos: gl.getAttribLocation(sp, 'aPos'),
+        aLocal: gl.getAttribLocation(sp, 'aLocal'),
+        uProjView: gl.getUniformLocation(sp, 'uProjView'),
+        uStrength: gl.getUniformLocation(sp, 'uStrength')
+      };
+
+      const sb = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, sb);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -12.5,-0.05,-10.5,-1,-1,  12.5,-0.05,-10.5,1,-1,  12.5,-0.05,10.5,1,1,
+        -12.5,-0.05,-10.5,-1,-1,  12.5,-0.05,10.5,1,1,   -12.5,-0.05,10.5,-1,1
+      ]), gl.STATIC_DRAW);
+      this.shadowBuf = sb;
+
+      this.skinTex = this.makeNearestTex();
+      this.capeTex = this.makeNearestTex();
+
+      this.capeData = createCapeBuffers(64, 32);
+      updateCapeVertices(this.capeData);
+      const makeBuf = (target, data, usage) => {
+        const b = gl.createBuffer();
+        gl.bindBuffer(target, b);
+        gl.bufferData(target, data, usage);
+        return b;
+      };
+      this.capeGpu = {
+        posBuf: makeBuf(gl.ARRAY_BUFFER, this.capeData.positions, gl.DYNAMIC_DRAW),
+        nrmBuf: makeBuf(gl.ARRAY_BUFFER, this.capeData.normals, gl.DYNAMIC_DRAW),
+        uvBuf:  makeBuf(gl.ARRAY_BUFFER, this.capeData.uvs, gl.STATIC_DRAW),
+        idxBuf: makeBuf(gl.ELEMENT_ARRAY_BUFFER, this.capeData.indices, gl.STATIC_DRAW),
+        count: this.capeData.count
+      };
+
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      state.webglReady = true;
+
+      if (state.renderSkinCanvas) this.uploadTex(this.skinTex, state.renderSkinCanvas);
+      if (state.capeCanvas) this.uploadTex(this.capeTex, state.capeCanvas);
+      this.rebuildMeshes();
+    },
+
+    makeNearestTex() {
+      const gl = this.gl;
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    },
+
+    uploadTex(tex, canvas) {
+      if (!state.webglReady || !this.gl || !tex || !canvas) return;
+      const gl = this.gl;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    },
+
+    uploadMesh(geo) {
+      const gl = this.gl;
+      const buf = (target, data) => {
+        const b = gl.createBuffer();
+        gl.bindBuffer(target, b);
+        gl.bufferData(target, data, gl.STATIC_DRAW);
+        return b;
+      };
+      return {
+        posBuf: buf(gl.ARRAY_BUFFER, geo.positions),
+        nrmBuf: buf(gl.ARRAY_BUFFER, geo.normals),
+        uvBuf:  buf(gl.ARRAY_BUFFER, geo.uvs),
+        idxBuf: buf(gl.ELEMENT_ARRAY_BUFFER, geo.indices),
+        count: geo.indices.length
+      };
+    },
+
+    disposeMesh(m) {
+      if (!m || !this.gl) return;
+      this.gl.deleteBuffer(m.posBuf);
+      this.gl.deleteBuffer(m.nrmBuf);
+      this.gl.deleteBuffer(m.uvBuf);
+      this.gl.deleteBuffer(m.idxBuf);
+    },
+
+    rebuildMeshes() {
+      if (!state.webglReady || !this.gl) return;
+      Object.values(this.parts).forEach(m => this.disposeMesh(m));
+
+      const texW = 64, texH = state.isLegacy32 ? 32 : 64;
+      const slim = state.model === 'slim';
+      const aw = slim ? 3 : 4;
+      const ra0 = slim ? -2 : -3, ra1 = 1;
+      const la0 = -1, la1 = slim ? 2 : 3;
+      const iH = 0.5, iO = 0.25;
+
+      this.parts = {
+        head:        this.uploadMesh(createBoxGeometry(-4, 0, -4, 4, 8, 4, 0, 0, 8, 8, 8, texW, texH)),
+        hat:         this.uploadMesh(createBoxGeometry(-4-iH,-iH,-4-iH, 4+iH,8+iH,4+iH, 32, 0, 8, 8, 8, texW, texH)),
+        body:        this.uploadMesh(createBoxGeometry(-4, -6, -2, 4, 6, 2, 16, 16, 8, 12, 4, texW, texH)),
+        jacket:      state.isLegacy32 ? null : this.uploadMesh(createBoxGeometry(-4-iO,-6-iO,-2-iO, 4+iO,6+iO,2+iO, 16, 32, 8, 12, 4, texW, texH)),
+        rightArm:    this.uploadMesh(createBoxGeometry(ra0, -10, -2, ra1, 2, 2, 40, 16, aw, 12, 4, texW, texH)),
+        rightSleeve: state.isLegacy32 ? null : this.uploadMesh(createBoxGeometry(ra0-iO,-10-iO,-2-iO, ra1+iO,2+iO,2+iO, 40, 32, aw, 12, 4, texW, texH)),
+        leftArm:     state.isLegacy32
+          ? this.uploadMesh(createBoxGeometry(la0, -10, -2, la1, 2, 2, 40, 16, aw, 12, 4, texW, texH, true))
+          : this.uploadMesh(createBoxGeometry(la0, -10, -2, la1, 2, 2, 32, 48, aw, 12, 4, texW, texH)),
+        leftSleeve:  state.isLegacy32 ? null : this.uploadMesh(createBoxGeometry(la0-iO,-10-iO,-2-iO, la1+iO,2+iO,2+iO, 48, 48, aw, 12, 4, texW, texH)),
+        rightLeg:    this.uploadMesh(createBoxGeometry(-2, -12, -2, 2, 0, 2, 0, 16, 4, 12, 4, texW, texH)),
+        rightPants:  state.isLegacy32 ? null : this.uploadMesh(createBoxGeometry(-2-iO,-12-iO,-2-iO, 2+iO,iO,2+iO, 0, 32, 4, 12, 4, texW, texH)),
+        leftLeg:     state.isLegacy32
+          ? this.uploadMesh(createBoxGeometry(-2, -12, -2, 2, 0, 2, 0, 16, 4, 12, 4, texW, texH, true))
+          : this.uploadMesh(createBoxGeometry(-2, -12, -2, 2, 0, 2, 16, 48, 4, 12, 4, texW, texH)),
+        leftPants:   state.isLegacy32 ? null : this.uploadMesh(createBoxGeometry(-2-iO,-12-iO,-2-iO, 2+iO,iO,2+iO, 0, 48, 4, 12, 4, texW, texH))
+      };
+    },
+
+    computePose(t) {
+      const p = { bob: 0, bodyRx: 0, headRx: 0, headRy: 0, raRx: 0, raRz: 0, laRx: 0, laRz: 0, rlRx: 0, llRx: 0 };
+      if (state.pose === 'idle') {
+        p.raRz =  0.05 + Math.cos(t * 1.8) * 0.03;
+        p.laRz = -0.05 - Math.cos(t * 1.8) * 0.03;
+        p.raRx = Math.sin(t * 1.35) * 0.035;
+        p.laRx = -Math.sin(t * 1.35) * 0.035;
+        p.headRx = Math.sin(t * 1.15) * 0.03;
+        p.headRy = Math.sin(t * 0.8) * 0.09;
+      } else if (state.pose === 'walk') {
+        const w = t * 4.8;
+        p.bob = Math.abs(Math.sin(w)) * 0.65;
+        p.rlRx = Math.sin(w) * 0.62;
+        p.llRx = -Math.sin(w) * 0.62;
+        p.raRx = -Math.sin(w) * 0.55;
+        p.laRx = Math.sin(w) * 0.55;
+        p.raRz = 0.05; p.laRz = -0.05;
+        p.headRy = Math.sin(w * 0.5) * 0.07;
+      } else if (state.pose === 'run') {
+        const r = t * 8.4;
+        p.bob = Math.abs(Math.sin(r)) * 1.2;
+        p.bodyRx = 0.14;
+        p.rlRx = Math.sin(r) * 1.02;
+        p.llRx = -Math.sin(r) * 1.02;
+        p.raRx = -Math.sin(r) * 1.1;
+        p.laRx = Math.sin(r) * 1.1;
+        p.raRz = 0.09; p.laRz = -0.09;
+      }
+      return p;
+    },
+
+    stepCape(dt, pose) {
+      const substeps = 2;
+      const h = Math.min(dt, 0.04) / substeps;
+      const t = state.animTime;
+      const backLeg = Math.max(0, pose.rlRx, pose.llRx);
+      const yawBoost = Math.min(0.42, Math.abs(state.camYawVel) * 0.09);
+
+      for (let step = 0; step < substeps; step++) {
+        for (let i = 0; i < CAPE_SEGMENTS; i++) {
+          const frac = i / (CAPE_SEGMENTS - 1);
+          const flex = 0.45 + frac * 0.95;
+          let base = 0.11 + frac * 0.03, wave = 0, swayT = 0;
+
+          if (state.pose === 'idle') {
+            base = 0.15 + frac * 0.05;
+            wave = Math.sin(t * 2.2 - i * 0.48) * (0.04 + frac * 0.055)
+                 + Math.sin(t * 3.9 - i * 0.72) * (0.014 + frac * 0.025);
+            swayT = Math.sin(t * 1.4 - i * 0.42) * (0.012 + frac * 0.024);
+          } else if (state.pose === 'walk') {
+            const w = t * 4.8;
+            base = 0.44 + frac * 0.14;
+            wave = Math.abs(Math.sin(w - i * 0.36)) * (0.14 + frac * 0.15)
+                 + Math.sin(w * 2 - i * 0.55) * (0.03 + frac * 0.045);
+            swayT = Math.sin(w - i * 0.35) * (0.026 + frac * 0.048);
+          } else if (state.pose === 'run') {
+            const r = t * 8.4;
+            base = 0.88 + frac * 0.16;
+            wave = Math.sin(r - i * 0.46) * (0.12 + frac * 0.18)
+                 + Math.sin(r * 1.75 - i * 0.68) * (0.05 + frac * 0.075);
+            swayT = Math.sin(r - i * 0.45) * (0.032 + frac * 0.06);
+          }
+
+          const targetA = Math.min(1.42, base + wave + yawBoost * (0.3 + frac * 0.9));
+          const spinSway = Math.max(-0.18, Math.min(0.18, -state.camYawVel * 0.035)) * (0.2 + frac * 0.95);
+          const pAngle = i > 0 ? capePhys.angle[i - 1] : targetA;
+          const acc = (16.5 / flex) * (targetA - capePhys.angle[i])
+                    + (i > 0 ? 34.0 * (pAngle - capePhys.angle[i]) : 0)
+                    - 6.4 * capePhys.angVel[i];
+          capePhys.angVel[i] += acc * h;
+          capePhys.angle[i] += capePhys.angVel[i] * h;
+
+          const minClear = Math.max(0.06, backLeg * (0.95 - frac * 0.28) + 0.06);
+          if (capePhys.angle[i] < minClear) {
+            capePhys.angle[i] = minClear;
+            if (capePhys.angVel[i] < 0) capePhys.angVel[i] *= -0.15;
+          } else if (capePhys.angle[i] > 1.48) {
+            capePhys.angle[i] = 1.48;
+            if (capePhys.angVel[i] > 0) capePhys.angVel[i] *= -0.1;
+          }
+
+          const pSway = i > 0 ? capePhys.sway[i - 1] : swayT + spinSway;
+          const sAcc = 14.0 * ((swayT + spinSway) - capePhys.sway[i])
+                     + (i > 0 ? 22.0 * (pSway - capePhys.sway[i]) : 0)
+                     - 5.6 * capePhys.swayVel[i];
+          capePhys.swayVel[i] += sAcc * h;
+          capePhys.sway[i] = Math.max(-0.26, Math.min(0.26, capePhys.sway[i] + capePhys.swayVel[i] * h));
+        }
+      }
+
+      if (state.webglReady && this.capeData && this.capeGpu) {
+        updateCapeVertices(this.capeData);
+        const gl = this.gl;
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.capeGpu.posBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.capeData.positions);
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.capeGpu.nrmBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.capeData.normals);
+      }
+    },
+
+    resize(overrideScale) {
+      const rect = el.viewport.getBoundingClientRect();
+      const dpr = overrideScale || Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (el.skinCanvas.width !== w || el.skinCanvas.height !== h) {
+        el.skinCanvas.width = w;
+        el.skinCanvas.height = h;
+      }
+      return { w, h };
+    },
+
+    draw(mesh, model, pv, tex, cullBack, pass) {
+      if (!mesh) return;
+      const gl = this.gl, u = this.u;
+      gl.uniformMatrix4fv(u.uProjView, false, pv);
+      gl.uniformMatrix4fv(u.uModel, false, model);
+      gl.uniform1f(u.uPass, pass);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.uniform1i(u.uTex, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.posBuf);
+      gl.enableVertexAttribArray(u.aPos);
+      gl.vertexAttribPointer(u.aPos, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.nrmBuf);
+      gl.enableVertexAttribArray(u.aNormal);
+      gl.vertexAttribPointer(u.aNormal, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, mesh.uvBuf);
+      gl.enableVertexAttribArray(u.aUv);
+      gl.vertexAttribPointer(u.aUv, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idxBuf);
+
+      if (cullBack) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
+      else gl.disable(gl.CULL_FACE);
+      gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+    },
+
+    render(forExport = false, dt = 0.016) {
+      const dims = this.resize(forExport ? 2 : null);
+      const pose = this.computePose(state.animTime);
+      if (!forExport && state.capeCanvas && state.layers.cape) this.stepCape(dt, pose);
+
+      if (!state.webglReady) {
+        this.renderFallback2D(dims.w, dims.h);
+        return;
+      }
+
+      const gl = this.gl;
+      gl.viewport(0, 0, dims.w, dims.h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+      const cam = state.camera;
+      const proj = Mat4.perspective(36 * Math.PI / 180, dims.w / dims.h, 0.5, 420);
+      const target = [0, cam.targetY, 0];
+      const eye = [
+        target[0] + cam.distance * Math.cos(cam.pitch) * Math.sin(cam.yaw),
+        target[1] + cam.distance * Math.sin(cam.pitch),
+        target[2] + cam.distance * Math.cos(cam.pitch) * Math.cos(cam.yaw)
+      ];
+      const pv = Mat4.multiply(proj, Mat4.lookAt(eye, target, [0, 1, 0]));
+
+      const isDark = state.backdrop === 'dark';
+      const lDir = [0.45, 0.78, 0.55], lLen = Math.hypot(...lDir);
+      gl.useProgram(this.program);
+      gl.uniform3f(this.u.uLightDir, lDir[0]/lLen, lDir[1]/lLen, lDir[2]/lLen);
+      gl.uniform3fv(this.u.uAmbient, isDark ? [0.60, 0.62, 0.66] : [0.68, 0.69, 0.71]);
+      gl.uniform3fv(this.u.uSunColor, isDark ? [0.98, 0.96, 1.0] : [1.0, 0.99, 0.97]);
+
+      if (!forExport && state.backdrop !== 'transparent') {
+        gl.useProgram(this.shadowProgram);
+        gl.enable(gl.BLEND);
+        gl.depthMask(false);
+        gl.disable(gl.CULL_FACE);
+        gl.uniformMatrix4fv(this.su.uProjView, false, pv);
+        gl.uniform1f(this.su.uStrength, (isDark ? 0.34 : 0.17) * Math.max(0.6, 1 - pose.bob * 0.14));
+        gl.bindBuffer(gl.ARRAY_BUFFER, this.shadowBuf);
+        gl.enableVertexAttribArray(this.su.aPos);
+        gl.vertexAttribPointer(this.su.aPos, 3, gl.FLOAT, false, 20, 0);
+        gl.enableVertexAttribArray(this.su.aLocal);
+        gl.vertexAttribPointer(this.su.aLocal, 2, gl.FLOAT, false, 20, 12);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+        gl.useProgram(this.program);
+      }
+
+      const root = Mat4.translate(Mat4.identity(), 0, pose.bob, 0);
+      let mBody = Mat4.translate(root, 0, 18, 0);
+      if (pose.bodyRx) mBody = Mat4.rotateX(mBody, pose.bodyRx);
+      let mHead = Mat4.translate(mBody, 0, 6, 0);
+      if (pose.headRy) mHead = Mat4.rotateY(mHead, pose.headRy);
+      if (pose.headRx) mHead = Mat4.rotateX(mHead, pose.headRx);
+      let mRA = Mat4.translate(mBody, -5, 4, 0);
+      if (pose.raRz) mRA = Mat4.rotateZ(mRA, pose.raRz);
+      if (pose.raRx) mRA = Mat4.rotateX(mRA, pose.raRx);
+      let mLA = Mat4.translate(mBody, 5, 4, 0);
+      if (pose.laRz) mLA = Mat4.rotateZ(mLA, pose.laRz);
+      if (pose.laRx) mLA = Mat4.rotateX(mLA, pose.laRx);
+      let mRL = Mat4.translate(root, -2, 12, 0);
+      if (pose.rlRx) mRL = Mat4.rotateX(mRL, pose.rlRx);
+      let mLL = Mat4.translate(root, 2, 12, 0);
+      if (pose.llRx) mLL = Mat4.rotateX(mLL, pose.llRx);
+      const mCape = (state.capeCanvas && state.layers.cape) ? Mat4.translate(mBody, 0, 5.85, -2.08) : null;
+
+      const base = [
+        [this.parts.head, mHead], [this.parts.body, mBody],
+        [this.parts.rightArm, mRA], [this.parts.leftArm, mLA],
+        [this.parts.rightLeg, mRL], [this.parts.leftLeg, mLL]
+      ];
+      const overlays = [];
+      if (state.layers.hat && this.parts.hat) overlays.push([this.parts.hat, mHead]);
+      if (state.layers.jacket && this.parts.jacket) overlays.push([this.parts.jacket, mBody]);
+      if (state.layers.sleeves) {
+        if (this.parts.rightSleeve) overlays.push([this.parts.rightSleeve, mRA]);
+        if (this.parts.leftSleeve) overlays.push([this.parts.leftSleeve, mLA]);
+      }
+      if (state.layers.pants) {
+        if (this.parts.rightPants) overlays.push([this.parts.rightPants, mRL]);
+        if (this.parts.leftPants) overlays.push([this.parts.leftPants, mLL]);
+      }
+
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+      base.forEach(([m, mat]) => this.draw(m, mat, pv, this.skinTex, true, 0.0));
+      overlays.forEach(([m, mat]) => this.draw(m, mat, pv, this.skinTex, false, 0.0));
+      if (mCape) this.draw(this.capeGpu, mCape, pv, this.capeTex, true, 0.0);
+
+      gl.enable(gl.BLEND);
+      gl.depthMask(false);
+      base.forEach(([m, mat]) => this.draw(m, mat, pv, this.skinTex, false, 1.0));
+      overlays.forEach(([m, mat]) => this.draw(m, mat, pv, this.skinTex, false, 1.0));
+      gl.depthMask(true);
+      gl.disable(gl.BLEND);
+    },
+
+    renderFallback2D(w, h) {
+      const ctx = this.fallback2d;
+      const src = state.renderSkinCanvas || state.skinCanvas;
+      if (!ctx || !src) return;
+      ctx.clearRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = false;
+      const s = Math.min(w, h) * 0.022;
+      const cx = w / 2, cy = h / 2 - s * 15;
+      const dp = (sx, sy, sw, sh, dx, dy, dw, dh) =>
+        ctx.drawImage(src, sx, sy, sw, sh, cx + dx * s, cy + dy * s, dw * s, dh * s);
+      dp(8, 8, 8, 8, -4, 0, 8, 8);
+      if (state.layers.hat) dp(40, 8, 8, 8, -4.5, -0.5, 9, 9);
+      dp(20, 20, 8, 12, -4, 8, 8, 12);
+      if (state.layers.jacket && !state.isLegacy32) dp(20, 36, 8, 12, -4.25, 7.75, 8.5, 12.5);
+      const aw = state.model === 'slim' ? 3 : 4;
+      dp(44, 20, aw, 12, -4 - aw, 8, aw, 12);
+      dp(state.isLegacy32 ? 44 : 36, state.isLegacy32 ? 20 : 52, aw, 12, 4, 8, aw, 12);
+      dp(4, 20, 4, 12, -4, 20, 4, 12);
+      dp(state.isLegacy32 ? 4 : 20, state.isLegacy32 ? 20 : 52, 4, 12, 0, 20, 4, 12);
+    }
+  };
+
+  /* =========================================================================
+     PIXEL PROCESSING
+     ========================================================================= */
+  const imgToCanvas = img => {
+    const c = makeCanvas(img.naturalWidth || img.width, img.naturalHeight || img.height);
+    c.getContext('2d').drawImage(img, 0, 0);
+    return c;
+  };
+
+  function detectSlim(canvas) {
+    if (canvas.width !== canvas.height) return false;
+    const sc = canvas.width / 64, ctx = canvas.getContext('2d');
+    const clear = (x, y, w, h) => {
+      const d = ctx.getImageData(Math.round(x*sc), Math.round(y*sc), Math.max(1, Math.round(w*sc)), Math.max(1, Math.round(h*sc))).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 10) return false;
+      return true;
+    };
+    return clear(54, 20, 2, 12) && clear(46, 52, 2, 12);
+  }
+
+  function cleanLegacyHat(rawCanvas, isLegacy32) {
+    const out = makeCanvas(rawCanvas.width, rawCanvas.height);
+    const ctx = out.getContext('2d');
+    ctx.drawImage(rawCanvas, 0, 0);
+    if (!isLegacy32) return out;
+    const s = rawCanvas.width / 64;
+    const x0 = Math.round(32 * s), rw = Math.round(32 * s), rh = Math.round(16 * s);
+    const d = ctx.getImageData(x0, 0, rw, rh).data;
+    for (let i = 3; i < d.length; i += 4) if (d[i] < 128) return out;
+    ctx.clearRect(x0, 0, rw, rh);
+    return out;
+  }
+
+  function convertLegacyTo64(rawCanvas) {
+    const clean = cleanLegacyHat(rawCanvas, true);
+    const s = clean.width / 64;
+    const out = makeCanvas(clean.width, clean.width);
+    const ctx = out.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(clean, 0, 0);
+    const flip = (sx, sy, sw, sh, dx, dy) => {
+      ctx.save();
+      ctx.translate((dx + sw) * s, dy * s);
+      ctx.scale(-1, 1);
+      ctx.drawImage(clean, sx*s, sy*s, sw*s, sh*s, 0, 0, sw*s, sh*s);
+      ctx.restore();
+    };
+    flip(4,16,4,4,20,48); flip(8,16,4,4,24,48);
+    flip(0,20,4,12,24,52); flip(4,20,4,12,20,52);
+    flip(8,20,4,12,16,52); flip(12,20,4,12,28,52);
+    flip(44,16,4,4,36,48); flip(48,16,4,4,40,48);
+    flip(40,20,4,12,40,52); flip(44,20,4,12,36,52);
+    flip(48,20,4,12,32,52); flip(52,20,4,12,44,52);
+    return out;
+  }
+
+  function render2DPreviews() {
+    const avSrc = state.renderSkinCanvas || state.skinCanvas;
+    if (!avSrc) return;
+    const aCtx = el.avatarCanvas.getContext('2d');
+    aCtx.clearRect(0, 0, 8, 8);
+    aCtx.imageSmoothingEnabled = false;
+    const s = avSrc.width / 64;
+    aCtx.drawImage(avSrc, 8*s, 8*s, 8*s, 8*s, 0, 0, 8, 8);
+    aCtx.drawImage(avSrc, 40*s, 8*s, 8*s, 8*s, 0, 0, 8, 8);
+
+    const capeMode = state.sheetTab === 'cape' && state.capeCanvas;
+    const src = capeMode ? state.capeCanvas : state.skinCanvas;
+    el.preview2d.width = src.width;
+    el.preview2d.height = src.height;
+    el.preview2d.classList.toggle('ratio-2-1', src.width === src.height * 2);
+    const pCtx = el.preview2d.getContext('2d');
+    pCtx.clearRect(0, 0, src.width, src.height);
+    pCtx.imageSmoothingEnabled = false;
+    pCtx.drawImage(src, 0, 0);
+
+    el.texMeta.textContent = capeMode
+      ? `${src.width}×${src.height} · Cape`
+      : `${state.skinWidth}×${state.skinHeight} · ${state.isLegacy32 ? 'Legacy' : (state.model === 'slim' ? 'Slim' : 'Classic')}`;
+  }
+
+  /* =========================================================================
+     FRESHEST-TIMESTAMP MULTI-PROVIDER SKIN FETCHER
+     ========================================================================= */
+  const toHttps = u => u ? u.replace(/^http:\/\//i, 'https://') : null;
+
+  function formatUuid(raw) {
+    if (!raw) return null;
+    const c = raw.replace(/-/g, '').toLowerCase();
+    return c.length === 32 ? `${c.slice(0,8)}-${c.slice(8,12)}-${c.slice(12,16)}-${c.slice(16,20)}-${c.slice(20)}` : raw;
+  }
+
+  function decodeTextures(props) {
+    const t = (props || []).find(p => p.name === 'textures');
+    if (!t || !t.value) return null;
+    try { return JSON.parse(atob(t.value)); } catch (_) { return null; }
+  }
+
+  function formatAge(ms) {
+    if (!ms) return '';
+    const s = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (s < 60) return `${s}s ago`;
+    if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+    return `${Math.floor(s / 86400)}d ago`;
+  }
+
+  async function fetchJson(url, ms = 6500) {
+    const ctrl = new AbortController();
+    const id = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const r = await fetch(url, { mode: 'cors', cache: 'no-store', signal: ctrl.signal });
+      return { ok: r.ok, status: r.status, data: await r.json().catch(() => null) };
+    } finally {
+      clearTimeout(id);
+    }
+  }
+
+  async function fetchImage(url, ms = 8000, bypass = false) {
+    const ctrl = new AbortController();
+    const id = setTimeout(() => ctrl.abort(), ms);
+    try {
+      const r = await fetch(url, { mode: 'cors', cache: bypass ? 'no-store' : 'default', signal: ctrl.signal });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const blob = await r.blob();
+      if (!blob.type.startsWith('image/')) throw new Error('Invalid image');
+      const u = URL.createObjectURL(blob);
+      try {
+        const img = await new Promise((res, rej) => {
+          const im = new Image();
+          im.onload = () => res(im);
+          im.onerror = () => rej(new Error('Decode failed'));
+          im.src = u;
+        });
+        return { canvas: imgToCanvas(img), blob };
+      } finally {
+        URL.revokeObjectURL(u);
+      }
+    } finally {
+      clearTimeout(id);
+    }
+  }
+
+  async function fromMinetools(name) {
+    const u = await fetchJson(`https://api.minetools.eu/uuid/${encodeURIComponent(name)}`);
+    if (!u.data) throw new Error('net');
+    if (u.data.status === 'ERR' || !u.data.id) return { notFound: true };
+    const p = await fetchJson(`https://api.minetools.eu/profile/${u.data.id}`);
+    const dec = p.data && p.data.decoded;
+    if (!dec || !dec.textures || !dec.textures.SKIN || !dec.textures.SKIN.url) throw new Error('empty');
+    return {
+      source: 'Minetools',
+      username: dec.profileName || u.data.name || name,
+      uuid: formatUuid(dec.profileId || u.data.id),
+      skinUrl: toHttps(dec.textures.SKIN.url),
+      capeUrl: dec.textures.CAPE && dec.textures.CAPE.url ? toHttps(dec.textures.CAPE.url) : null,
+      model: dec.textures.SKIN.metadata && dec.textures.SKIN.metadata.model === 'slim' ? 'slim' : 'classic',
+      timestamp: Number(dec.timestamp) || 0
+    };
+  }
+
+  async function fromCrafthead(name) {
+    const r = await fetchJson(`https://crafthead.net/profile/${encodeURIComponent(name)}`);
+    if (r.status === 404 || r.status === 400) return { notFound: true };
+    if (!r.ok || !r.data || !r.data.properties) throw new Error('net');
+    const dec = decodeTextures(r.data.properties);
+    if (!dec || !dec.textures || !dec.textures.SKIN || !dec.textures.SKIN.url) throw new Error('empty');
+    return {
+      source: 'Crafthead',
+      username: r.data.name || dec.profileName || name,
+      uuid: formatUuid(r.data.id || dec.profileId),
+      skinUrl: toHttps(dec.textures.SKIN.url),
+      capeUrl: dec.textures.CAPE && dec.textures.CAPE.url ? toHttps(dec.textures.CAPE.url) : null,
+      model: dec.textures.SKIN.metadata && dec.textures.SKIN.metadata.model === 'slim' ? 'slim' : 'classic',
+      timestamp: Number(dec.timestamp) || 0
+    };
+  }
+
+  async function fromPlayerDB(name) {
+    const r = await fetchJson(`https://playerdb.co/api/player/minecraft/${encodeURIComponent(name)}`);
+    if (r.status === 400 || (r.data && r.data.code === 'minecraft.api_failure')) return { notFound: true };
+    const p = r.data && r.data.code === 'player.found' && r.data.data && r.data.data.player;
+    if (!p) throw new Error('net');
+    const dec = decodeTextures(p.properties);
+    const skinUrl = toHttps((dec && dec.textures && dec.textures.SKIN && dec.textures.SKIN.url) || p.skin_texture);
+    if (!skinUrl) throw new Error('empty');
+    return {
+      source: 'PlayerDB',
+      username: p.username || name,
+      uuid: p.id || formatUuid(p.raw_id),
+      skinUrl,
+      capeUrl: dec && dec.textures && dec.textures.CAPE && dec.textures.CAPE.url ? toHttps(dec.textures.CAPE.url) : null,
+      model: dec && dec.textures && dec.textures.SKIN && dec.textures.SKIN.metadata && dec.textures.SKIN.metadata.model === 'slim' ? 'slim' : 'classic',
+      timestamp: Number(dec && dec.timestamp) || 0
+    };
+  }
+
+  async function loadPlayer(raw, isRefresh = false) {
+    const name = raw.trim();
+    el.inlineError.classList.remove('show');
+    if (!name) {
+      showError('Enter a Minecraft username.');
+      el.usernameInput.focus();
+      return;
+    }
+    if (!/^[a-zA-Z0-9_]{1,16}$/.test(name)) {
+      showError('Usernames must be 1–16 letters, numbers, or underscores.');
+      return;
+    }
+
+    const tok = ++state.fetchToken;
+    setLoading(true, isRefresh ? 'Refreshing…' : 'Loading skin…');
+
+    try {
+      const settled = await Promise.allSettled([fromMinetools(name), fromCrafthead(name), fromPlayerDB(name)]);
+      if (tok !== state.fetchToken) return;
+
+      const candidates = [];
+      let notFoundCount = 0;
+      for (const s of settled) {
+        if (s.status === 'fulfilled' && s.value) {
+          if (s.value.notFound) notFoundCount++;
+          else if (s.value.skinUrl) candidates.push(s.value);
+        }
+      }
+      candidates.sort((a, b) => b.timestamp - a.timestamp);
+
+      let skinData = null, capeData = null, chosen = null;
+      for (const c of candidates) {
+        try {
+          skinData = await fetchImage(c.skinUrl, 8000, isRefresh);
+          chosen = c;
+          break;
+        } catch (_) {
+          if (tok !== state.fetchToken) return;
+        }
+      }
+
+      if (!skinData && notFoundCount < 3) {
+        const direct = [
+          { source: 'Crafthead', skin: `https://crafthead.net/skin/${encodeURIComponent(name)}`, cape: `https://crafthead.net/cape/${encodeURIComponent(name)}` },
+          { source: 'Mineskin',  skin: `https://mineskin.eu/skin/${encodeURIComponent(name)}`,  cape: null },
+          { source: 'MC-Heads',  skin: `https://mc-heads.net/skin/${encodeURIComponent(name)}`,  cape: null },
+          { source: 'Minotar',   skin: `https://minotar.net/skin/${encodeURIComponent(name)}`,   cape: null }
+        ];
+        for (const d of direct) {
+          try {
+            skinData = await fetchImage(d.skin, 7000, true);
+            chosen = { source: d.source, username: name, uuid: null, skinUrl: d.skin, capeUrl: d.cape, model: null, timestamp: 0 };
+            break;
+          } catch (_) {
+            if (tok !== state.fetchToken) return;
+          }
+        }
+      }
+
+      if (!skinData || !chosen) throw new Error(`No player found for "${name}".`);
+
+      if (chosen.capeUrl) {
+        try { capeData = await fetchImage(chosen.capeUrl, 6000, isRefresh); }
+        catch (_) { capeData = null; chosen.capeUrl = null; }
+      }
+      if (tok !== state.fetchToken) return;
+
+      applySkin({
+        username: chosen.username,
+        uuid: chosen.uuid,
+        skinUrl: chosen.skinUrl,
+        capeUrl: chosen.capeUrl,
+        skinCanvas: skinData.canvas,
+        skinBlob: skinData.blob,
+        capeCanvas: capeData ? capeData.canvas : null,
+        capeBlob: capeData ? capeData.blob : null,
+        model: chosen.model || (detectSlim(skinData.canvas) ? 'slim' : 'classic'),
+        source: chosen.source,
+        profileTimestamp: chosen.timestamp || null
+      }, isRefresh);
+
+      if (/^https?:/.test(location.protocol)) {
+        const u = new URL(location.href);
+        u.searchParams.set('user', chosen.username);
+        history.replaceState(null, '', u);
+      }
+
+      showToast(isRefresh ? `Refreshed ${chosen.username}` : `Loaded ${chosen.username}`);
+    } catch (err) {
+      if (tok !== state.fetchToken) return;
+      showError(err.message || 'Could not load skin.');
+    } finally {
+      if (tok === state.fetchToken) setLoading(false);
+    }
+  }
+
+  function loadDefaultSteve() {
+    const c = createDefaultSteve();
+    c.toBlob(blob => {
+      applySkin({
+        username: 'Steve', uuid: null, skinUrl: null, capeUrl: null,
+        skinCanvas: c, skinBlob: blob, capeCanvas: null, capeBlob: null,
+        model: 'classic', source: 'Built-in', profileTimestamp: null
+      });
+    }, 'image/png');
+  }
+
+  function loadFile(file) {
+    if (!file || !file.type.includes('png')) {
+      showError('Select a valid .png skin file.');
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const c = imgToCanvas(img);
+      if ((c.width !== c.height && c.width !== c.height * 2) || c.width < 64) {
+        showError(`Unsupported skin size (${c.width}×${c.height}).`);
+        return;
+      }
+      el.inlineError.classList.remove('show');
+      const label = file.name.replace(/\.png$/i, '').replace(/_skin$/i, '').slice(0, 20) || 'Custom';
+      applySkin({
+        username: label, uuid: null, skinUrl: null, capeUrl: null,
+        skinCanvas: c, skinBlob: file, capeCanvas: null, capeBlob: null,
+        model: detectSlim(c) ? 'slim' : 'classic',
+        source: 'Local file', profileTimestamp: null
+      });
+      showToast(`Loaded ${file.name}`);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showError('Failed to decode PNG file.');
+    };
+    img.src = url;
+  }
+
+  function applySkin(info, preserveTab = false) {
+    state.username = info.username;
+    state.uuid = info.uuid;
+    state.skinUrl = info.skinUrl;
+    state.capeUrl = info.capeUrl;
+    state.skinCanvas = info.skinCanvas;
+    state.skinBlob = info.skinBlob;
+    state.capeCanvas = info.capeCanvas;
+    state.capeBlob = info.capeBlob;
+    state.skinWidth = info.skinCanvas.width;
+    state.skinHeight = info.skinCanvas.height;
+    state.isLegacy32 = info.skinCanvas.width === info.skinCanvas.height * 2;
+    state.renderSkinCanvas = cleanLegacyHat(info.skinCanvas, state.isLegacy32);
+    state.model = info.model || 'classic';
+    state.source = info.source || 'API';
+    state.profileTimestamp = info.profileTimestamp || null;
+    if (!preserveTab || !state.capeCanvas) {
+      state.sheetTab = 'skin';
+      capePhys.reset();
+    }
+
+    renderer.uploadTex(renderer.skinTex, state.renderSkinCanvas);
+    if (state.capeCanvas) renderer.uploadTex(renderer.capeTex, state.capeCanvas);
+    renderer.rebuildMeshes();
+    syncUI();
+    render2DPreviews();
+    renderer.render(false, 0.016);
+  }
+
+  /* =========================================================================
+     UI SYNC, NOTIFICATIONS & DOWNLOADS
+     ========================================================================= */
+  let toastTimer = null;
+  function showToast(msg, isError = false) {
+    el.toast.textContent = msg;
+    el.toast.className = `toast show${isError ? ' error' : ''}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2800);
+  }
+
+  function showError(msg) {
+    el.inlineError.textContent = msg;
+    el.inlineError.classList.add('show');
+    showToast(msg, true);
+  }
+
+  function setLoading(flag, text = 'Loading skin…') {
+    state.loading = flag;
+    el.loadingOverlay.classList.toggle('show', flag);
+    el.loadingText.textContent = text;
+    el.searchBtn.disabled = flag;
+    el.refreshBtn.disabled = flag;
+  }
+
+  function updateFreshness() {
+    if (state.profileTimestamp) {
+      const hours = (Date.now() - state.profileTimestamp) / 3600000;
+      el.freshDot.className = hours < 6 ? 'status-dot live' : 'status-dot stale';
+      el.freshText.textContent = `Updated ${formatAge(state.profileTimestamp)} · ${state.source}`;
+    } else if (state.source === 'Local file') {
+      el.freshDot.className = 'status-dot';
+      el.freshText.textContent = 'Uploaded from device';
+    } else if (state.source === 'Built-in') {
+      el.freshDot.className = 'status-dot';
+      el.freshText.textContent = 'Built-in default · Offline ready';
+    } else {
+      el.freshDot.className = 'status-dot live';
+      el.freshText.textContent = `Fetched live · ${state.source}`;
+    }
+  }
+
+  function syncUI() {
+    el.playerName.textContent = state.username;
+    el.playerUuid.textContent = state.uuid || (state.source === 'Local file' ? 'Local PNG file' : 'Default skin');
+    el.copyUuidBtn.style.display = state.uuid ? 'inline-flex' : 'none';
+    updateFreshness();
+
+    const hasCape = !!state.capeCanvas;
+    el.downloadCapeBtn.style.display = hasCape ? 'inline-flex' : 'none';
+    el.convert64Btn.style.display = state.isLegacy32 ? 'inline-flex' : 'none';
+    el.capeLayerBtn.disabled = !hasCape;
+    el.sheetTabs.style.display = hasCape ? 'inline-flex' : 'none';
+    el.tabSkinBtn.classList.toggle('active', state.sheetTab === 'skin');
+    el.tabCapeBtn.classList.toggle('active', state.sheetTab === 'cape');
+    el.copyUrlBtn.style.display = (state.sheetTab === 'cape' ? state.capeUrl : state.skinUrl) ? 'inline-flex' : 'none';
+
+    el.classicBtn.classList.toggle('active', state.model === 'classic');
+    el.classicBtn.setAttribute('aria-pressed', String(state.model === 'classic'));
+    el.slimBtn.classList.toggle('active', state.model === 'slim');
+    el.slimBtn.setAttribute('aria-pressed', String(state.model === 'slim'));
+
+    el.rotateBtn.classList.toggle('toggled', state.autoRotate);
+    el.rotateBtn.setAttribute('aria-pressed', String(state.autoRotate));
+
+    document.querySelectorAll('#toolbar [data-action="pose"]').forEach(b => {
+      const on = b.dataset.val === state.pose;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+
+    const activeOverlayKeys = ['hat', 'jacket', 'sleeves', 'pants'];
+    const anyOn = activeOverlayKeys.some(k => state.layers[k]);
+    el.toggleAllLayersBtn.textContent = anyOn ? 'Base only' : 'Show all';
+    document.querySelectorAll('#layerGrid .layer-chip').forEach(b => {
+      const on = !!state.layers[b.dataset.layer];
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+
+    el.viewport.className = `viewport bg-${state.backdrop}`;
+    document.querySelectorAll('#backdropBar .swatch').forEach(s => {
+      s.classList.toggle('active', s.dataset.bg === state.backdrop);
+    });
+  }
+
+  function downloadBlob(blob, filename) {
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = u; a.download = filename;
+    document.body.appendChild(a);
+    a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
+  }
+
+  const downloadCanvas = (canvas, name) => canvas.toBlob(b => b && downloadBlob(b, name), 'image/png');
+  const slug = s => (s || 'skin').replace(/[^a-zA-Z0-9_-]/g, '_');
+
+  /* =========================================================================
+     EVENTS & BOOTSTRAP
+     ========================================================================= */
+  function bindEvents() {
+    el.searchForm.addEventListener('submit', e => {
+      e.preventDefault();
+      loadPlayer(el.usernameInput.value);
+    });
+
+    el.refreshBtn.addEventListener('click', () => {
+      const target = el.usernameInput.value.trim() || state.username;
+      if (state.source === 'Built-in' && !el.usernameInput.value.trim()) {
+        el.usernameInput.focus();
+        return;
+      }
+      loadPlayer(target, true);
+    });
+
+    el.uploadBtn.addEventListener('click', () => el.fileInput.click());
+    el.fileInput.addEventListener('change', e => {
+      const f = e.target.files && e.target.files[0];
+      if (f) loadFile(f);
+      e.target.value = '';
+    });
+
+    el.backdropBar.addEventListener('click', e => {
+      const sw = e.target.closest('.swatch');
+      if (!sw) return;
+      state.backdrop = sw.dataset.bg;
+      syncUI();
+    });
+
+    el.toolbar.addEventListener('click', e => {
+      const b = e.target.closest('.tb-btn');
+      if (!b) return;
+      if (b.dataset.action === 'pose') state.pose = b.dataset.val;
+      else if (b.dataset.action === 'rotate') state.autoRotate = !state.autoRotate;
+      else if (b.dataset.action === 'reset') {
+        state.camera = { yaw: 0.44, pitch: 0.14, distance: 60, targetY: 16 };
+        state.autoRotate = !prefersReducedMotion;
+      }
+      syncUI();
+    });
+
+    el.downloadSkinBtn.addEventListener('click', () => {
+      const fn = `${slug(state.username)}_skin.png`;
+      if (state.skinBlob) downloadBlob(state.skinBlob, fn);
+      else if (state.skinCanvas) downloadCanvas(state.skinCanvas, fn);
+      showToast(`Saved ${fn}`);
+    });
+
+    el.export3dBtn.addEventListener('click', () => {
+      renderer.render(true, 0);
+      const fn = `${slug(state.username)}_3d.png`;
+      downloadCanvas(el.skinCanvas, fn);
+      renderer.render(false, 0);
+      showToast(`Saved ${fn}`);
+    });
+
+    el.downloadCapeBtn.addEventListener('click', () => {
+      if (!state.capeCanvas) return;
+      const fn = `${slug(state.username)}_cape.png`;
+      if (state.capeBlob) downloadBlob(state.capeBlob, fn);
+      else downloadCanvas(state.capeCanvas, fn);
+      showToast(`Saved ${fn}`);
+    });
+
+    el.convert64Btn.addEventListener('click', () => {
+      if (!state.skinCanvas || !state.isLegacy32) return;
+      const fn = `${slug(state.username)}_skin_64x64.png`;
+      downloadCanvas(convertLegacyTo64(state.skinCanvas), fn);
+      showToast(`Saved ${fn}`);
+    });
+
+    el.copyUuidBtn.addEventListener('click', async () => {
+      if (!state.uuid) return;
+      try { await navigator.clipboard.writeText(state.uuid); showToast('UUID copied'); }
+      catch (_) { showToast(state.uuid); }
+    });
+
+    el.copyUrlBtn.addEventListener('click', async () => {
+      const u = state.sheetTab === 'cape' ? state.capeUrl : state.skinUrl;
+      if (!u) return;
+      try { await navigator.clipboard.writeText(u); showToast('Texture URL copied'); }
+      catch (_) { showToast(u); }
+    });
+
+    el.classicBtn.addEventListener('click', () => {
+      if (state.model === 'classic') return;
+      state.model = 'classic';
+      renderer.rebuildMeshes();
+      syncUI();
+      render2DPreviews();
+    });
+
+    el.slimBtn.addEventListener('click', () => {
+      if (state.model === 'slim') return;
+      state.model = 'slim';
+      renderer.rebuildMeshes();
+      syncUI();
+      render2DPreviews();
+    });
+
+    el.layerGrid.addEventListener('click', e => {
+      const b = e.target.closest('.layer-chip');
+      if (!b || b.disabled) return;
+      const k = b.dataset.layer;
+      state.layers[k] = !state.layers[k];
+      syncUI();
+    });
+
+    el.toggleAllLayersBtn.addEventListener('click', () => {
+      const keys = ['hat', 'jacket', 'sleeves', 'pants'];
+      const next = !keys.some(k => state.layers[k]);
+      keys.forEach(k => state.layers[k] = next);
+      syncUI();
+    });
+
+    el.tabSkinBtn.addEventListener('click', () => {
+      state.sheetTab = 'skin';
+      syncUI();
+      render2DPreviews();
+    });
+    el.tabCapeBtn.addEventListener('click', () => {
+      if (!state.capeCanvas) return;
+      state.sheetTab = 'cape';
+      syncUI();
+      render2DPreviews();
+    });
+
+    // Orbit + pinch zoom
+    const vp = el.viewport;
+    vp.addEventListener('pointerdown', e => {
+      if (e.target.closest('.backdrop-bar') || e.target.closest('.toolbar')) return;
+      state.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      vp.setPointerCapture(e.pointerId);
+      if (state.touches.size === 1) {
+        state.dragging = true;
+        state.lastX = e.clientX; state.lastY = e.clientY;
+        state.autoRotate = false;
+        syncUI();
+      } else if (state.touches.size === 2) {
+        const p = [...state.touches.values()];
+        state.lastPinch = Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y);
+      }
+    });
+
+    vp.addEventListener('pointermove', e => {
+      if (!state.touches.has(e.pointerId)) return;
+      state.touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (state.touches.size === 2) {
+        const p = [...state.touches.values()];
+        const d = Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y);
+        if (state.lastPinch != null) {
+          state.camera.distance = Math.max(24, Math.min(130, state.camera.distance - (d - state.lastPinch) * 0.25));
+        }
+        state.lastPinch = d;
+        return;
+      }
+      if (!state.dragging) return;
+      const dx = e.clientX - state.lastX, dy = e.clientY - state.lastY;
+      state.lastX = e.clientX; state.lastY = e.clientY;
+      state.camera.yaw -= dx * 0.011;
+      state.camera.pitch = Math.max(-1.15, Math.min(1.25, state.camera.pitch + dy * 0.01));
+    });
+
+    const up = e => {
+      state.touches.delete(e.pointerId);
+      if (state.touches.size < 2) state.lastPinch = null;
+      if (state.touches.size === 0) state.dragging = false;
+    };
+    vp.addEventListener('pointerup', up);
+    vp.addEventListener('pointercancel', up);
+
+    vp.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.camera.distance = Math.max(24, Math.min(130, state.camera.distance + e.deltaY * 0.06));
+    }, { passive: false });
+
+    // Drag & drop PNG
+    ['dragenter', 'dragover'].forEach(ev => vp.addEventListener(ev, e => {
+      e.preventDefault();
+      el.dropOverlay.classList.add('show');
+    }));
+    ['dragleave', 'drop'].forEach(ev => vp.addEventListener(ev, e => {
+      e.preventDefault();
+      if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0]);
+      el.dropOverlay.classList.remove('show');
+    }));
+
+    // Keyboard shortcuts: "/" focuses search, "Esc" blurs
+    window.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement !== el.usernameInput) {
+        e.preventDefault();
+        el.usernameInput.focus();
+        el.usernameInput.select();
+      } else if (e.key === 'Escape' && document.activeElement === el.usernameInput) {
+        el.usernameInput.blur();
+      }
+    });
+
+    // WebGL context loss safety
+    el.skinCanvas.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      state.webglReady = false;
+    });
+    el.skinCanvas.addEventListener('webglcontextrestored', () => {
+      try { renderer.init(); } catch (_) { state.webglReady = false; }
+    });
+
+    window.addEventListener('resize', () => renderer.render(false, 0));
+    setInterval(updateFreshness, 30000);
+  }
+
+  function frame(ts) {
+    if (!state.lastTs) state.lastTs = ts;
+    const dt = Math.min((ts - state.lastTs) / 1000, 0.05);
+    state.lastTs = ts;
+    state.animTime += dt;
+    if (state.autoRotate && !state.dragging) state.camera.yaw += dt * 0.42;
+    const vel = dt > 0.001 ? (state.camera.yaw - state.prevCamYaw) / dt : 0;
+    state.camYawVel = state.camYawVel * 0.8 + vel * 0.2;
+    state.prevCamYaw = state.camera.yaw;
+    renderer.render(false, dt);
+    requestAnimationFrame(frame);
+  }
+
+  function boot() {
+    try { renderer.init(); } catch (_) {
+      state.webglReady = false;
+      renderer.fallback2d = el.skinCanvas.getContext('2d');
+    }
+    bindEvents();
+    loadDefaultSteve();
+    requestAnimationFrame(frame);
+
+    // Optional URL deep link: ?user=Notch
+    const params = new URLSearchParams(location.search);
+    const initialUser = (params.get('user') || location.hash.replace(/^#/, '')).trim();
+    if (initialUser && /^[a-zA-Z0-9_]{1,16}$/.test(initialUser)) {
+      el.usernameInput.value = initialUser;
+      loadPlayer(initialUser);
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
