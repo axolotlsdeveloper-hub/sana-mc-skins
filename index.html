@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="Inspect any Minecraft Java Edition skin in 3D with live cape physics, always-fresh Mojang texture lookups, and instant PNG downloads." />
+<meta name="description" content="3D Minecraft Java Edition skin viewer and PNG downloader." />
 <meta name="theme-color" content="#0f172a" />
-<meta property="og:title" content="Skin Viewer — 3D Minecraft Skin Inspector" />
-<meta property="og:description" content="Inspect any Minecraft Java Edition skin in 3D with live cape physics, always-fresh Mojang texture lookups, and instant PNG downloads." />
+<meta property="og:title" content="Skin Viewer" />
+<meta property="og:description" content="3D Minecraft Java Edition skin viewer and PNG downloader." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://grabmcskin.us.ci/" />
 <link rel="canonical" href="https://grabmcskin.us.ci/" />
-<title>Skin Viewer — 3D Minecraft Skin Inspector</title>
+<title>Skin Viewer</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11l9-5z' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M7 11l9 5 9-5M16 16v10' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -73,7 +73,6 @@
     flex-direction: column;
   }
 
-  /* Header */
   .header {
     height: 58px;
     background: var(--surface);
@@ -179,7 +178,6 @@
     flex-shrink: 0;
   }
 
-  /* Buttons */
   .btn {
     appearance: none;
     height: 36px;
@@ -260,7 +258,6 @@
     border-radius: 7px;
   }
 
-  /* Workspace Grid */
   .workspace {
     flex: 1;
     width: 100%;
@@ -280,7 +277,6 @@
     box-shadow: var(--shadow-card);
   }
 
-  /* 3D Viewport */
   .viewport-card {
     overflow: hidden;
     display: flex;
@@ -328,7 +324,6 @@
     image-rendering: pixelated;
   }
 
-  /* Backdrop Dots */
   .backdrop-bar {
     position: absolute;
     top: 14px;
@@ -366,7 +361,6 @@
     background: conic-gradient(#cbd5e1 90deg, #fff 90deg 180deg, #cbd5e1 180deg 270deg, #fff 270deg);
   }
 
-  /* Subtle floating toolbar */
   .toolbar {
     position: absolute;
     bottom: 16px;
@@ -436,7 +430,6 @@
     background: rgba(255, 255, 255, 0.14);
   }
 
-  /* Loading & Drop Overlays */
   .loading-overlay {
     position: absolute;
     inset: 0;
@@ -498,7 +491,6 @@
 
   .drop-overlay.show { display: flex; }
 
-  /* Floating Toast */
   .toast {
     position: fixed;
     bottom: 20px;
@@ -531,7 +523,6 @@
     background: var(--danger);
   }
 
-  /* Inspector Sidebar */
   .inspector {
     display: flex;
     flex-direction: column;
@@ -576,7 +567,6 @@
   }
   .link-btn:hover { text-decoration: underline; }
 
-  /* Player Profile */
   .profile {
     display: flex;
     align-items: center;
@@ -669,7 +659,6 @@
   .status-dot.live { background: var(--success); }
   .status-dot.stale { background: var(--warn); }
 
-  /* Inline error */
   .inline-error {
     display: none;
     margin-bottom: 12px;
@@ -683,7 +672,6 @@
   }
   .inline-error.show { display: block; }
 
-  /* Downloads */
   .actions {
     display: flex;
     flex-direction: column;
@@ -696,7 +684,6 @@
     gap: 8px;
   }
 
-  /* Segmented Control */
   .segmented {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -737,7 +724,6 @@
     font-size: 11.5px;
   }
 
-  /* Layer toggles */
   .layer-grid {
     display: flex;
     flex-wrap: wrap;
@@ -772,7 +758,6 @@
     display: none;
   }
 
-  /* Texture Preview */
   .texture-well {
     flex: 1;
     min-height: 152px;
@@ -816,7 +801,6 @@
 
   #fileInput { display: none; }
 
-  /* Responsive */
   @media (max-width: 960px) {
     .header {
       flex-wrap: wrap;
@@ -1040,9 +1024,6 @@
 (() => {
   'use strict';
 
-  /* =========================================================================
-     CONFIG & STATE
-     ========================================================================= */
   const CAPE_SEGMENTS = 10;
   const CAPE_SEG_LEN = 16 / CAPE_SEGMENTS;
   const CAPE_WIDTH = 10;
@@ -1141,9 +1122,6 @@
     toast: document.getElementById('toast')
   };
 
-  /* =========================================================================
-     HELPERS & BUILT-IN OFFLINE SKIN
-     ========================================================================= */
   const makeCanvas = (w, h) => {
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
@@ -1211,9 +1189,6 @@
     return c;
   }
 
-  /* =========================================================================
-     MATRIX MATH & GEOMETRY
-     ========================================================================= */
   const Mat4 = {
     identity() {
       const m = new Float32Array(16);
@@ -1407,9 +1382,6 @@
     );
   }
 
-  /* =========================================================================
-     WEBGL 3D ENGINE (With Context-Loss Recovery & Canvas 2D Fallback)
-     ========================================================================= */
   const renderer = {
     gl: null,
     program: null,
@@ -1892,9 +1864,6 @@
     }
   };
 
-  /* =========================================================================
-     PIXEL PROCESSING
-     ========================================================================= */
   const imgToCanvas = img => {
     const c = makeCanvas(img.naturalWidth || img.width, img.naturalHeight || img.height);
     c.getContext('2d').drawImage(img, 0, 0);
@@ -1973,9 +1942,6 @@
       : `${state.skinWidth}×${state.skinHeight} · ${state.isLegacy32 ? 'Legacy' : (state.model === 'slim' ? 'Slim' : 'Classic')}`;
   }
 
-  /* =========================================================================
-     FRESHEST-TIMESTAMP MULTI-PROVIDER SKIN FETCHER
-     ========================================================================= */
   const toHttps = u => u ? u.replace(/^http:\/\//i, 'https://') : null;
 
   function formatUuid(raw) {
@@ -2256,9 +2222,6 @@
     renderer.render(false, 0.016);
   }
 
-  /* =========================================================================
-     UI SYNC, NOTIFICATIONS & DOWNLOADS
-     ========================================================================= */
   let toastTimer = null;
   function showToast(msg, isError = false) {
     el.toast.textContent = msg;
@@ -2354,9 +2317,6 @@
   const downloadCanvas = (canvas, name) => canvas.toBlob(b => b && downloadBlob(b, name), 'image/png');
   const slug = s => (s || 'skin').replace(/[^a-zA-Z0-9_-]/g, '_');
 
-  /* =========================================================================
-     EVENTS & BOOTSTRAP
-     ========================================================================= */
   function bindEvents() {
     el.searchForm.addEventListener('submit', e => {
       e.preventDefault();
@@ -2484,7 +2444,6 @@
       render2DPreviews();
     });
 
-    // Orbit + pinch zoom
     const vp = el.viewport;
     vp.addEventListener('pointerdown', e => {
       if (e.target.closest('.backdrop-bar') || e.target.closest('.toolbar')) return;
@@ -2533,7 +2492,6 @@
       state.camera.distance = Math.max(24, Math.min(130, state.camera.distance + e.deltaY * 0.06));
     }, { passive: false });
 
-    // Drag & drop PNG
     ['dragenter', 'dragover'].forEach(ev => vp.addEventListener(ev, e => {
       e.preventDefault();
       el.dropOverlay.classList.add('show');
@@ -2544,7 +2502,6 @@
       el.dropOverlay.classList.remove('show');
     }));
 
-    // Keyboard shortcuts: "/" focuses search, "Esc" blurs
     window.addEventListener('keydown', e => {
       if (e.key === '/' && document.activeElement !== el.usernameInput) {
         e.preventDefault();
@@ -2555,7 +2512,6 @@
       }
     });
 
-    // WebGL context loss safety
     el.skinCanvas.addEventListener('webglcontextlost', e => {
       e.preventDefault();
       state.webglReady = false;
@@ -2590,7 +2546,6 @@
     loadDefaultSteve();
     requestAnimationFrame(frame);
 
-    // Optional URL deep link: ?user=Notch
     const params = new URLSearchParams(location.search);
     const initialUser = (params.get('user') || location.hash.replace(/^#/, '')).trim();
     if (initialUser && /^[a-zA-Z0-9_]{1,16}$/.test(initialUser)) {

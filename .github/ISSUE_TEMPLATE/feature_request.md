@@ -1,12 +1,12 @@
 ---
 name: Feature request
-about: Suggest an improvement while keeping the app minimal
-title: "[Feature] "
+about: Suggest a change
+title: ""
 labels: enhancement
 ---
 
-## Summary
-What would you like to add or improve?
+## Proposal
 
-## Why it helps
-Describe the use case briefly.
+
+## Why it's useful
+
