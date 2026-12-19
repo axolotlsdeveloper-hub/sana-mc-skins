@@ -32,7 +32,7 @@ jobs:
       - name: Prepare publish artifact
         run: |
           mkdir -p _site
-          cp index.html .nojekyll _site/
+          cp index.html .nojekyll CNAME _site/
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

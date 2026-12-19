@@ -6,7 +6,7 @@
 
 A minimal, zero-dependency, single-file 3D Minecraft Java Edition skin inspector and downloader built with pure HTML, CSS, and WebGL.
 
-**Live demo:** https://axolotlsdeveloper-hub.github.io/sana-mc-skins/
+**Live demo:** https://grabmcskin.us.ci/
 
 ## Features
 
@@ -67,9 +67,9 @@ This validates the inline JavaScript syntax, HTML metadata, HTTPS-only remote re
 
 ## Deployment (GitHub Pages)
 
-The repository includes [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which deploys only `index.html` and `.nojekyll` to GitHub Pages on every push to `main`.
+The repository includes [`.github/workflows/pages.yml`](.github/workflows/pages.yml), which deploys only `index.html`, `.nojekyll`, and `CNAME` to GitHub Pages on every push to `main`.
 
-Live site: https://axolotlsdeveloper-hub.github.io/sana-mc-skins/
+Live site: https://grabmcskin.us.ci/
 
 ## Privacy
 
