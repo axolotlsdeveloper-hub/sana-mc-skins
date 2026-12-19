@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="description" content="3D Minecraft Java Edition skin viewer and PNG downloader." />
+<meta name="author" content="@axolotldeveloper" />
 <meta name="theme-color" content="#0f172a" />
 <meta property="og:title" content="Skin Viewer" />
 <meta property="og:description" content="3D Minecraft Java Edition skin viewer and PNG downloader." />
@@ -263,7 +264,7 @@
     width: 100%;
     max-width: 1360px;
     margin: 0 auto;
-    padding: 18px 24px 22px;
+    padding: 18px 24px 10px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
     gap: 18px;
@@ -280,14 +281,14 @@
   .viewport-card {
     overflow: hidden;
     display: flex;
-    min-height: 460px;
+    min-height: 440px;
   }
 
   .viewport {
     position: relative;
     flex: 1;
     width: 100%;
-    min-height: clamp(460px, calc(100vh - 100px), 780px);
+    min-height: clamp(440px, calc(100vh - 124px), 760px);
     overflow: hidden;
     cursor: grab;
     touch-action: none;
@@ -799,6 +800,34 @@
     font-family: var(--font-mono);
   }
 
+  .footer {
+    height: 36px;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .footer a {
+    color: var(--ink-secondary);
+    font-weight: 500;
+    text-decoration: none;
+    transition: color 0.12s ease;
+  }
+
+  .footer a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .footer .sep {
+    color: var(--border-strong);
+  }
+
   #fileInput { display: none; }
 
   @media (max-width: 960px) {
@@ -1016,6 +1045,12 @@
     </aside>
 
   </main>
+
+  <footer class="footer">
+    <span>Made by <a href="https://github.com/axolotlsdeveloper-hub" target="_blank" rel="noopener noreferrer">@axolotldeveloper</a></span>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="https://github.com/axolotlsdeveloper-hub/sana-mc-skins" target="_blank" rel="noopener noreferrer">Source</a>
+  </footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

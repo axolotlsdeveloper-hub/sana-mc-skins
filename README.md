@@ -8,6 +8,8 @@ Single-file 3D Minecraft Java Edition skin viewer and PNG downloader. No build s
 
 Live: https://grabmcskin.us.ci/
 
+Made by [@axolotldeveloper](https://github.com/axolotlsdeveloper-hub).
+
 ## Features
 
 - Custom WebGL renderer with nearest-neighbor filtering, UV edge insets, context-loss recovery, and Canvas 2D fallback.
